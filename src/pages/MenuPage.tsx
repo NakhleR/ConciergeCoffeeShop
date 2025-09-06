@@ -80,7 +80,7 @@ const menuData = {
         {
             id: '13',
             name: 'Spanish Latte',
-            description: 'Latte with condensed milk and cinnamon',
+            description: 'Latte with condensed milk',
             price: '390,000 LBP'
         },
         {
@@ -116,6 +116,30 @@ const menuData = {
             price: '420,000 LBP'
         },
         {
+            id: '18a',
+            name: 'Iced Americano',
+            description: 'Espresso shots with cold water over ice',
+            price: '350,000 LBP'
+        },
+        {
+            id: '18b',
+            name: 'Pistachio',
+            description: 'Creamy pistachio flavored drink',
+            price: '420,000 LBP'
+        },
+        {
+            id: '18c',
+            name: 'Cold Drip',
+            description: 'Slow-dripped cold coffee for smooth taste',
+            price: '450,000 LBP'
+        },
+        {
+            id: '18d',
+            name: 'Cookies',
+            description: 'Freshly baked cookies',
+            price: '240,000 LBP'
+        },
+        {
             id: '19',
             name: 'Cold Brew',
             description: 'Smooth, cold-brewed coffee served over ice',
@@ -124,38 +148,8 @@ const menuData = {
         {
             id: '20',
             name: 'Affogato',
-            description: 'Vanilla ice cream "drowned" in hot espresso',
+            description: 'Vanilla or pistachio ice cream "drowned" in hot espresso',
             price: '400,000 LBP'
-        },
-        {
-            id: '21',
-            name: 'Mixed Berries Smoothie',
-            description: 'Blend of fresh mixed berries and yogurt',
-            price: '410,000 LBP'
-        },
-        {
-            id: '22',
-            name: 'Mango-Passionfruit',
-            description: 'Tropical smoothie with mango and passionfruit',
-            price: '480,000 LBP'
-        },
-        {
-            id: '23',
-            name: 'Strawberry Smoothie',
-            description: 'Fresh strawberry smoothie with yogurt',
-            price: '410,000 LBP'
-        },
-        {
-            id: '24',
-            name: 'Ice Tea (Peach/Raspberry)',
-            description: 'Refreshing iced tea in peach or raspberry flavor',
-            price: '280,000 LBP'
-        },
-        {
-            id: '25',
-            name: 'Fizzy Ice Tea',
-            description: 'Sparkling iced tea for extra refreshment',
-            price: '320,000 LBP'
         },
         {
             id: '26',
@@ -251,6 +245,12 @@ const menuData = {
             name: 'Sumatra Blend',
             description: 'Indonesian Sumatra coffee beans',
             price: '850,000 LBP'
+        },
+        {
+            id: '40a',
+            name: 'Decaf Blend',
+            description: 'Decaffeinated coffee beans, full flavor',
+            price: '850,000 LBP'
         }
     ],
     teaAndOthers: [
@@ -289,6 +289,18 @@ const menuData = {
             name: 'Matte',
             description: 'South American yerba mate',
             price: '350,000 LBP'
+        },
+        {
+            id: '46a',
+            name: 'Rosemary Tea',
+            description: 'Aromatic rosemary herbal tea',
+            price: '250,000 LBP'
+        },
+        {
+            id: '46b',
+            name: 'Lemongrass Tea',
+            description: 'Refreshing lemongrass herbal tea',
+            price: '250,000 LBP'
         }
     ],
     refreshments: [
@@ -301,8 +313,50 @@ const menuData = {
         {
             id: '48',
             name: 'Lemonade',
-            description: 'Fresh lemonade',
+            description: 'Fresh lemonade (add passion fruit or strawberry)',
             price: '300,000 LBP'
+        },
+        {
+            id: '48a',
+            name: 'Mint Zest',
+            description: 'Refreshing mint-infused drink',
+            price: '280,000 LBP'
+        },
+        {
+            id: '48b',
+            name: 'Ice Tea (Peach/Raspberry/Lemon)',
+            description: 'Refreshing iced tea in peach, raspberry, or lemon flavor',
+            price: '280,000 LBP'
+        },
+        {
+            id: '48c',
+            name: 'Fizzy Ice Tea',
+            description: 'Sparkling iced tea for extra refreshment',
+            price: '320,000 LBP'
+        },
+        {
+            id: '48d',
+            name: 'Mixed Berries Smoothie',
+            description: 'Blend of mixed berries',
+            price: '410,000 LBP'
+        },
+        {
+            id: '48e',
+            name: 'Mango-Passionfruit Smoothie',
+            description: 'Tropical smoothie with mango and passionfruit',
+            price: '480,000 LBP'
+        },
+        {
+            id: '48f',
+            name: 'Strawberry Smoothie',
+            description: 'Fresh strawberry smoothie',
+            price: '410,000 LBP'
+        },
+        {
+            id: '48g',
+            name: 'Kiwi Smoothie',
+            description: 'Fresh kiwi smoothie',
+            price: '410,000 LBP'
         },
         {
             id: '49',
@@ -322,7 +376,7 @@ const menuData = {
             id: '51',
             name: 'Shot Espresso',
             description: 'Add an extra shot to any drink',
-            price: '90,000 LBP'
+            price: '95,000 LBP'
         },
         {
             id: '52',
@@ -334,7 +388,7 @@ const menuData = {
             id: '53',
             name: 'Sauce',
             description: 'Chocolate or caramel sauce',
-            price: '70,000 LBP'
+            price: '60,000 LBP'
         },
         {
             id: '54',
@@ -347,6 +401,30 @@ const menuData = {
             name: 'Condensed Milk',
             description: 'Sweet condensed milk',
             price: '70,000 LBP'
+        },
+        {
+            id: '55a',
+            name: 'Milk (All Types)',
+            description: 'Oat, almond, soy, or regular milk',
+            price: '70,000 LBP'
+        },
+        {
+            id: '55b',
+            name: 'Açaí',
+            description: 'Superfood açaí berry add-on',
+            price: '80,000 LBP'
+        },
+        {
+            id: '55c',
+            name: 'Peanut Butter',
+            description: 'Creamy peanut butter',
+            price: '70,000 LBP'
+        },
+        {
+            id: '55d',
+            name: 'Pistachio/Vanilla Ice Cream',
+            description: 'Scoop of pistachio or vanilla ice cream',
+            price: '90,000 LBP'
         }
     ],
     dessert: [
@@ -365,7 +443,7 @@ const menuData = {
         {
             id: '58',
             name: 'Chocolate Bar',
-            description: 'Premium chocolate bar',
+            description: 'Premium chocolate bar with protein',
             price: '220,000 LBP'
         }
     ],
@@ -457,4 +535,4 @@ export const MenuPage = () => {
             </div>
         </div >
     );
-}; 
+};
