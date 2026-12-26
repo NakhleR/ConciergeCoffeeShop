@@ -41,8 +41,7 @@ for name in ['Portrait', 'Concierge']:
     tracks[name] = track()
 
 scene.frame_set(43)
-beans = [pose(basis @ bean.matrix_world @ basis.inverted()) for bean in collection('05').objects]
-(output / 'motion.json').write_text(json.dumps(dict(tracks, beans=beans), separators=(',', ':')))
+(output / 'motion.json').write_text(json.dumps(tracks, separators=(',', ':')))
 
 # Bake the modifiers, keep the moving parts separate and batch the rest by finish.
 bpy.ops.object.select_all(action='DESELECT')

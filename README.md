@@ -21,14 +21,14 @@ Open [the desktop scene](resources/blender/Concierge.blend) or [the portrait sce
 
 | Blender frames | Action |
 | --- | --- |
-| 1–12 | The sack stands upright on its closed seam |
-| 13–22 | It tips forward until the lip hits the counter |
-| 23–42 | The cloth settles and the spilled beans bounce and roll |
+| 1–10 | The sack stands upright on its closed seam |
+| 11–19 | It tips forward until the lip hits the counter |
+| 20–42 | The cloth settles and the spilled beans bounce and roll |
 | 43–88 | The camera moves toward the espresso machine |
 | 89–137 | Two streams fill the demitasse |
 | 138–152 | The final drops fall and the crema settles |
 
-The browser uses Three.js and WebGL 2. In [the hero assets](public/images/hero), `concierge.glb` contains the foreground model and `motion.json` contains both camera tracks and the settled bean positions. The shelves use a separate Cycles backdrop. The Blender files and website share the walnut and burlap textures. The other web materials and lights are set up in [materials.ts](resources/js/coffee/materials.ts) and [bar.ts](resources/js/coffee/bar.ts).
+The browser uses Three.js and WebGL 2. In [the hero assets](public/images/hero), `concierge.glb` contains the foreground model and `motion.json` contains both camera tracks. The shelves use a separate Cycles backdrop. The Blender files and website share the walnut and burlap textures. The other web materials and lights are set up in [materials.ts](resources/js/coffee/materials.ts) and [bar.ts](resources/js/coffee/bar.ts).
 
 To refresh the model and motion data after editing the scenes, run this from the project root with Blender 5.3 on your path. The exporter works on a temporary scene in memory. Keep the collection numbers, object names and material names when editing.
 
@@ -36,7 +36,7 @@ To refresh the model and motion data after editing the scenes, run this from the
 blender --background resources/blender/Concierge.blend --python-exit-code 1 --python resources/blender/export.py
 ```
 
-The web opening runs [a cloth simulation](resources/js/coffee/cloth.ts) at 90 steps per second. A short push initiates the tip. Distance constraints model tension in the fabric and approximate the support from the coffee. Counter friction and gravity determine the landing. Click the sack to replay the fall. The browser builds the sack separately from the GLB in [sack.ts](resources/js/coffee/sack.ts). The Blender shape keys are an editable snapshot of the cloth motion. Changes to those keys do not overwrite the live simulation. The instanced spill and floating beans use [beans.ts](resources/js/coffee/beans.ts) for their trajectories and pointer response. GSAP drives the camera, extraction and mascot from scroll progress. The two stills for each screen shape are independent renders for reduced motion or unavailable WebGL. Refresh them separately from frames 43 and 152 when changing the composition.
+The web opening runs [a cloth simulation](resources/js/coffee/cloth.ts) at 90 steps per second. A short push initiates the tip. The 849 beans start in staggered layers inside the cloth. The solver resolves their contact with each other, the walls, the closed base and the counter. It uses spherical collision shapes, with friction and rotation from motion on the wood. The sack and beans share forces, so their mass affects the landing. Click the sack to replay the fall. Move the pointer to orbit the current camera focus while scrolling or paused. The browser builds the sack separately from the GLB in [sack.ts](resources/js/coffee/sack.ts). The Blender shape keys are an editable snapshot of the cloth motion. Changes to those keys do not overwrite the live simulation. The instanced spill and floating beans use [beans.ts](resources/js/coffee/beans.ts) for their trajectories and pointer response. GSAP drives the camera, extraction and mascot from scroll progress. The two stills for each screen shape are independent renders for reduced motion or unavailable WebGL. Refresh them separately from frames 43 and 152 when changing the composition.
 
 The [menu](resources/js/coffee/menu.json) and [contact information](resources/js/coffee/ShopDialog.tsx) come from the previous site. Confirm prices and contact details before publishing.
 

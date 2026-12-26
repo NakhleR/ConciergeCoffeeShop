@@ -38,3 +38,40 @@ test('replay and irregular animation frames reach the same pose', () => {
     for (const time of [0.11, 0.32, 0.7, 1, 1.27]) sack.advance(time);
     assert.deepEqual(sack.advance(1.39), first);
 });
+
+test('the same grains travel from the interior, load the fabric and roll beyond the lip', () => {
+    const full = new Cloth(),
+        empty = new Cloth(0);
+    const count = full.grains.length;
+    const height = (points) => ring(points, lip, 1).reduce((a, b) => a + b, 0) / around;
+    assert.ok(count > 0);
+    for (let i = 0; i < count; i += 3) {
+        const [x, y, z] = full.grains.subarray(i, i + 3);
+        assert.ok(y > 0 && y < 1.64);
+        assert.ok((x / 0.55) ** 2 + (z / 0.4) ** 2 < 1);
+    }
+    assert.ok(height(full.advance(1.05)) > height(empty.advance(1.05)) + 0.15);
+    const tracked = full.grains;
+    const before = tracked.slice();
+    full.advance(1.64);
+    const falling = tracked.slice();
+    full.advance(3.12);
+    assert.equal(tracked, full.grains);
+    assert.equal(tracked.length, count);
+    let escaped = 0,
+        rolling = 0;
+    for (let i = 0; i < count; i += 3) {
+        assert.ok(tracked[i + 1] >= 0.0509);
+        if (tracked[i + 2] > 2.3) {
+            escaped++;
+            assert.ok(before[i + 2] < 1.65);
+            if (falling[i + 2] > 2.3 && tracked[i + 2] - falling[i + 2] > 0.04) rolling++;
+        }
+    }
+    assert.ok(escaped > 100 && escaped < count / 3);
+    assert.ok(rolling > 10);
+    const resting = tracked.slice();
+    full.advance(3.3);
+    for (let i = 0; i < count; i += 3)
+        if (resting[i + 2] > 2.5) assert.ok(Math.hypot(tracked[i] - resting[i], tracked[i + 2] - resting[i + 2]) < 0.1);
+});

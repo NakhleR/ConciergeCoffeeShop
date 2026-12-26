@@ -3,11 +3,11 @@ import { around, lip, rows, Cloth } from './cloth';
 
 const columns = around + 1;
 const anchor = new T.Vector3(-3.84, 0, -1.29);
-const yaw = 0.681;
+const yaw = 0.845;
 const offset = (r: number, c: number) => 3 * (r * around + (c % around));
 const position = (out: T.Vector3, p: Float32Array, r: number, c: number) => out.fromArray(p, offset(r, c));
 
-export function createSack(material: T.MeshStandardMaterial, lining: T.InstancedMesh) {
+export function createSack(material: T.MeshStandardMaterial) {
     const cloth = new Cloth();
     const geometry = new T.BufferGeometry();
     const uv: number[] = [],
@@ -31,14 +31,10 @@ export function createSack(material: T.MeshStandardMaterial, lining: T.Instanced
     mesh.frustumCulled = false;
     mesh.position.copy(anchor);
     mesh.rotation.y = yaw;
-    mesh.add(lining);
+
     const v = new T.Vector3();
-    const right = new T.Vector3(),
-        up = new T.Vector3(),
-        front = new T.Vector3();
     const mouth = new T.Vector3(),
-        base = new T.Vector3(),
-        orientation = new T.Matrix4();
+        base = new T.Vector3();
     function update(seconds: number) {
         const p = cloth.advance(seconds);
         for (let r = 0; r < rows; r++)
@@ -56,19 +52,9 @@ export function createSack(material: T.MeshStandardMaterial, lining: T.Instanced
         vertices.needsUpdate = true;
         geometry.computeVertexNormals();
         center(lip, mouth);
-        center(lip - 4, lining.position);
-        up.subVectors(mouth, lining.position).normalize();
-        position(right, p, lip, 0).sub(mouth).normalize();
-        front.crossVectors(right, up).normalize();
-        right.crossVectors(up, front).normalize();
-        orientation.makeBasis(right, up, front);
-        lining.quaternion.setFromRotationMatrix(orientation);
-        const empty = T.MathUtils.smoothstep(seconds, 1.32, 1.85);
-        lining.scale.z = 1 - empty * 0.29;
-        lining.position.addScaledVector(front, empty * 0.063);
         mouth.applyQuaternion(mesh.quaternion).add(anchor);
         base.applyQuaternion(mesh.quaternion).add(anchor);
         return { mouth, base };
     }
-    return { mesh, update };
+    return { mesh, update, grains: cloth.grains };
 }

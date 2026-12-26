@@ -3,7 +3,7 @@ import * as T from 'three';
 const { clamp, smoothstep, lerp } = T.MathUtils;
 const tau = 2 * Math.PI;
 
-function arabica(rows: number, sides: number) {
+export function arabica(rows: number, sides: number) {
     const vertices: number[] = [],
         uvs: number[] = [],
         indices: number[] = [];
@@ -34,66 +34,59 @@ function arabica(rows: number, sides: number) {
     return mesh;
 }
 
-export function spill(poses: number[][], material: T.MeshStandardMaterial) {
-    const mesh = new T.InstancedMesh(arabica(9, 12), material, poses.length);
-    const obj = new T.Object3D();
-    const tint = new T.Color();
+export function spill(points: Float32Array, material: T.MeshStandardMaterial) {
+    const count = points.length / 3;
+    const mesh = new T.InstancedMesh(arabica(9, 14), material, count);
     mesh.frustumCulled = false;
     mesh.castShadow = mesh.receiveShadow = true;
-    for (let i = 0; i < poses.length; i++) {
-        const shade = 0.38 + 1.19 * ((i * 0.718) % 1);
-        mesh.setColorAt(i, tint.setRGB(shade, shade * 0.91, shade * 0.85));
-    }
-    // A shallow bed of coffee stays inside the sack when its mouth faces the camera.
-    const lining = new T.InstancedMesh(mesh.geometry, material, 94);
-    for (let i = 0; i < lining.count; i++) {
-        const radius = 0.245 * Math.sqrt(i / lining.count);
-        const x = radius * Math.cos(i * 2.4),
-            y = radius * Math.sin(i * 2.4);
-        const depth = 0.04 * Math.sin(i * 17);
-        obj.position.set(x, depth, y * 0.87);
-        obj.scale.setScalar(0.068);
-        obj.rotation.set(i * 3.2, i * 1.7, i * 0.85);
+    const obj = new T.Object3D(),
+        offset = new T.Vector3(),
+        axis = new T.Vector3();
+    const turn = new T.Quaternion(),
+        flat = new T.Quaternion();
+    const last = points.slice();
+    const seeds = Array.from({ length: count }, (_, i) => {
+        const shade = 0.5 + 1.41 * ((i * 0.718) % 1);
+        mesh.setColorAt(i, new T.Color(shade, shade * 0.91, shade * 0.84));
+        return { rotation: new T.Quaternion(), yaw: i * 2.39, size: 0.068 + 0.012 * ((i * 0.513) % 1), dx: 0, dz: 0 };
+    });
+    const mouse = new T.Vector3(),
+        local = new T.Vector3(),
+        inverse = new T.Matrix4();
+    function draw(i: number) {
+        const seed = seeds[i];
+        const y = points[i * 3 + 1];
+        obj.position.set(points[i * 3] + seed.dx, y, points[i * 3 + 2] + seed.dz);
+        obj.quaternion.copy(seed.rotation);
+        obj.rotateY(seed.dx * 5 + seed.dz * 4);
+        obj.scale.setScalar(seed.size);
+        if (y < 0.055) obj.position.y = seed.size * 0.54;
         obj.updateMatrix();
-        lining.setMatrixAt(i, obj.matrix);
-        lining.setColorAt(i, tint.setScalar(0.47));
+        mesh.setMatrixAt(i, obj.matrix);
     }
-    lining.receiveShadow = true;
-    const start = new Float32Array(poses.length * 3);
-    function update(time: number, mouth: T.Vector3) {
-        for (let i = 0; i < poses.length; i++) {
-            const [x, y, z, w, qx, qy, qz, sx, sy, sz] = poses[i];
-            const seed = (i * 0.61803) % 1;
-            const side = ((i * 0.4577) % 1) - 0.5;
-            const t = clamp((time - 1.293 - 0.478 * seed - 0.34 * y) / (0.407 + 0.21 * Math.abs(side)), 0, 1);
-            if (t === 0 || start[i * 3] === 0) mouth.toArray(start, i * 3);
-            const roll = 1 - (1 - t) ** 2;
-            const launch = Math.max(y, start[3 * i + 1] - 0.061 + 0.124 * seed);
-            const fall = Math.min(1, t / 0.42);
-            const bounce = Math.max(0, (t - 0.42) / 0.58);
-            const lift =
-                lerp(launch, y, fall * fall) +
-                Math.abs(Math.sin(bounce * Math.PI * 2)) * (1 - bounce) * (0.05 + 0.084 * seed);
-            obj.position.set(
-                lerp(start[3 * i] + side * 0.46, x, roll),
-                lift,
-                lerp(start[3 * i + 2] - side * 0.39, z, roll),
-            );
-            obj.quaternion.set(qx, qy, qz, w).normalize();
-            obj.rotateX((1 - t) * 6);
-            obj.rotateY((1 - t) * 4 * seed);
-            obj.scale.set(sx, sy, sz).multiplyScalar(smoothstep(t, 0, 0.16));
-            obj.updateMatrix();
-            mesh.setMatrixAt(i, obj.matrix);
+    function update(time: number) {
+        for (let i = 0; i < count; i++) {
+            const seed = seeds[i],
+                k = i * 3;
+            offset.set(points[k] - last[k], points[k + 1] - last[k + 1], points[k + 2] - last[k + 2]);
+            const distance = Math.hypot(offset.x, offset.z);
+            if (time < 0.03) {
+                seed.rotation.setFromEuler(new T.Euler(i * 0.87, seed.yaw, i * 0.313));
+                seed.dx = seed.dz = 0;
+            } else if (distance > 0.0001) {
+                axis.set(offset.z, 0, -offset.x).normalize();
+                turn.setFromAxisAngle(axis, distance / 0.054);
+                seed.rotation.premultiply(turn);
+            }
+            if (points[k + 1] < 0.055 && distance < 0.035) {
+                flat.setFromEuler(new T.Euler(i % 2 ? Math.PI : 0, seed.yaw, 0));
+                seed.rotation.slerp(flat, 0.32 * (1 - distance / 0.035));
+            }
+            draw(i);
         }
+        last.set(points);
         mesh.instanceMatrix.needsUpdate = true;
     }
-    const loose = poses.flatMap(([x, y, z], i) =>
-        y < 0.061 && (x > -0.95 || z > 1.12 || x < -3.05) ? [{ i, dx: 0, dz: 0 }] : [],
-    );
-    const mouse = new T.Vector3();
-    const local = new T.Vector3();
-    const inverse = new T.Matrix4();
     function nudge(pointer: T.Vector2, camera: T.Camera, width: number, view: number, bottom: number, dt: number) {
         const enabled = pointer.x >= 0 && pointer.y > bottom - view;
         if (enabled) {
@@ -103,29 +96,25 @@ export function spill(poses: number[][], material: T.MeshStandardMaterial) {
             local.applyMatrix4(inverse.copy(mesh.matrixWorld).invert());
         }
         let changed = false;
-        for (const seed of loose) {
-            const [x, y, z, w, qx, qy, qz, sx, sy, sz] = poses[seed.i];
-            const dx = x - local.x,
-                dz = z - local.z;
-            const distance = enabled ? Math.hypot(dx, dz * 0.41) : Infinity;
-            if (distance > 0.35 && !seed.dx && !seed.dz) continue;
-            const force = (smoothstep(0.35 - distance, 0, 0.35) * 0.24) / Math.max(distance, 0.045);
+        for (let i = 0; i < count; i++) {
+            if (points[i * 3 + 1] > 0.061 || points[i * 3 + 2] < 2.45) continue;
+            const seed = seeds[i];
+            const dx = points[i * 3] - local.x,
+                dz = points[i * 3 + 2] - local.z;
+            const distance = enabled ? Math.hypot(dx, dz) : Infinity;
+            if (distance > 0.36 && !seed.dx && !seed.dz) continue;
+            const force = (smoothstep(0.36 - distance, 0, 0.36) * 0.23) / Math.max(distance, 0.045);
             const response = 1 - Math.exp(-dt * (force ? 15 : 5));
             seed.dx = lerp(seed.dx, dx * force, response);
-            seed.dz = lerp(seed.dz, dz * force * 0.32, response);
+            seed.dz = lerp(seed.dz, dz * force, response);
             if (Math.abs(seed.dx) + Math.abs(seed.dz) < 0.001) seed.dx = seed.dz = 0;
-            obj.position.set(x + seed.dx, y, z + seed.dz);
-            obj.quaternion.set(qx, qy, qz, w).normalize();
-            obj.rotateY(seed.dx * 6 + seed.dz * 4);
-            obj.scale.set(sx, sy, sz);
-            obj.updateMatrix();
-            mesh.setMatrixAt(seed.i, obj.matrix);
+            draw(i);
             changed = true;
         }
         if (changed) mesh.instanceMatrix.needsUpdate = true;
         return changed;
     }
-    return { mesh, update, lining, nudge };
+    return { mesh, update, nudge };
 }
 
 // Positions are fractions of the screen, with a wider orbit for the nearer beans.

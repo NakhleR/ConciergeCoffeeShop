@@ -115,6 +115,11 @@ export function finishes(t: Record<Surface, T.Texture>) {
     linen.side = T.DoubleSide;
     // Keep the printed logo attached to the weave as the cloth folds over.
     linen.onBeforeCompile = (shader) => {
+        // Leave a fabric thickness between the collision cage and the visible weave.
+        shader.vertexShader = shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            'vec3 transformed = position + normal * .011;',
+        );
         shader.uniforms.ink = { value: t.print };
         shader.fragmentShader =
             'uniform sampler2D ink;\n' +

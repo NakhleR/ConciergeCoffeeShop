@@ -7,7 +7,7 @@ import { finishes, loadSurfaces, studio } from './materials';
 
 const { smoothstep, lerp, clamp } = T.MathUtils;
 type Track = { camera: number[][] };
-type Motion = { Concierge: Track; Portrait: Track; beans: number[][] };
+type Motion = { Concierge: Track; Portrait: Track };
 
 function pose(object: T.Object3D, frames: number[][], progress: number) {
     const time = progress * (frames.length - 1);
@@ -176,8 +176,10 @@ export async function mountBar(
         surface.attributes.uv.setXY(i, 0.5 + vertices.getX(i) * 2, 0.5 + vertices.getZ(i) * 2);
     }
     const pour = extraction(find);
-    const pile = spill(motion.beans, surfaces.roast);
-    const sack = createSack(surfaces.Hessian, pile.lining);
+    const sack = createSack(surfaces.Hessian);
+    const pile = spill(sack.grains, surfaces.roast);
+    pile.mesh.position.copy(sack.mesh.position);
+    pile.mesh.rotation.copy(sack.mesh.rotation);
     const bags = new T.Group();
     bags.add(sack.mesh, pile.mesh);
     if (!portrait) {
@@ -232,6 +234,10 @@ export async function mountBar(
         },
         { signal },
     );
+    const orbit = new T.Vector2();
+    const pivot = new T.Vector3(),
+        rotation = new T.Quaternion(),
+        angles = new T.Euler();
     function render(now: number) {
         raf = requestAnimationFrame(render);
         if (previous && now - previous < 1000 / 75 && last === read()) return;
@@ -239,9 +245,16 @@ export async function mountBar(
         previous = now;
         if (!document.hidden) elapsed += dt;
         const progress = read();
-        const intro = progress > 0 ? 2.65 : clamp(elapsed - 0.26, 0, 2.65);
+        const intro = clamp(elapsed - 0.26, 0, 3.12);
         const travel = clamp((progress - 0.15) / 0.81, 0, 1);
-        if (last === progress && progress >= 0.29 && (travel <= 0.34 || travel >= 0.91)) return;
+        const cursor = flying.pointer;
+        const dx = cursor.x >= 0 ? clamp((2 * cursor.x) / canvas.clientWidth - 1, -1, 1) : 0;
+        const dy = cursor.y >= 0 ? clamp((2 * cursor.y) / canvas.clientHeight - 1, -1, 1) : 0;
+        const moving = Math.abs(dx - orbit.x) + Math.abs(dy - orbit.y) > 0.0001;
+        if (settled && !moving && last === progress && progress >= 0.29 && (travel <= 0.34 || travel >= 0.91)) return;
+        const lag = 1 - Math.exp(-dt * 5);
+        orbit.x = lerp(orbit.x, dx, lag);
+        orbit.y = lerp(orbit.y, dy, lag);
         last = progress;
         replay.hidden = progress > 0.01;
         if (width !== canvas.clientWidth || height !== canvas.clientHeight) {
@@ -254,9 +267,9 @@ export async function mountBar(
         if (!settled) {
             const { mouth, base } = sack.update(intro);
             contacts(intro, mouth, base);
-            pile.update(intro, mouth);
+            pile.update(intro);
             renderer.shadowMap.needsUpdate = true;
-            settled = intro >= 2.65;
+            settled = intro >= 3.12;
         }
         const view = bar.clientHeight;
         const lens = pose(camera, track.camera, travel);
@@ -267,6 +280,14 @@ export async function mountBar(
             camera.position.y += wide * 0.15;
             camera.rotateX(wide * 0.017);
         }
+        // Orbit the point in focus without accumulating offsets on the authored camera path.
+        const close = smoothstep(travel, 0, 0.32);
+        const distance = lerp(camera.position.z, camera.position.distanceTo(pivot.set(1.725, 0.98, 0.485)), close);
+        camera.getWorldDirection(pivot).multiplyScalar(distance).add(camera.position);
+        angles.set(orbit.y * lerp(0.011, 0.039, close), orbit.x * lerp(0.024, 0.061, close), 0, 'YXZ');
+        rotation.setFromEuler(angles);
+        camera.position.sub(pivot).applyQuaternion(rotation).add(pivot);
+        camera.quaternion.premultiply(rotation);
         camera.aspect = width / view;
         const sensor = portrait ? Math.max(1, 0.535 / camera.aspect) : Math.max(1 / camera.aspect, 0.395);
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan((18 * sensor) / lens));
