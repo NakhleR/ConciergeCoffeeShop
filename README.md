@@ -1,69 +1,42 @@
-# React + TypeScript + Vite
+# Concierge Coffee Shop
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A scroll through the café in Badaro, Beirut. The Laravel for Rust app serves an Inertia page with React, TypeScript, Tailwind CSS and GSAP.
 
-Currently, two official plugins are available:
+## Local setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Use Rust 1.99 or newer, Node 24.11+ or 26+, and PostgreSQL. Create a local database for the app. Copy `.env.example` to `.env` and set `DATABASE_URL` to its connection string. The test runner needs permission to create isolated test databases.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm ci
+cargo run -- key:generate
+cargo run -- migrate
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+For a local preview using built assets, run `npm run build` and then `cargo run -- serve`. The default URL is [localhost:8000](http://localhost:8000).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Edit the hero
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Open [the desktop scene](resources/blender/Concierge.blend) or [the portrait scene](resources/blender/Portrait.blend) in Blender 5.3. Both use Cycles. Use the active camera view and scrub the timeline to preview the scene. Choose CPU rendering if your machine has no compatible GPU.
+
+| Frames at 30 fps | Action |
+| --- | --- |
+| 1–42 | Beans spill onto the walnut counter |
+| 43–88 | Camera moves from the bar to the espresso machine |
+| 89–137 | Two streams fill the cup |
+| 138–152 | Final drops and crema |
+
+The browser loads one silent MP4 from [the hero assets](public/images/hero), selected by screen shape. Frames 43 and 152 supply the stills for reduced motion and video fallback. When changing the timing, update [usePour.ts](resources/js/coffee/usePour.ts) to match. The floating beans use isolated renders of the same model. The animated mascot uses the original SVG with separate clips for the character and upper cup.
+
+The [menu](resources/js/coffee/menu.json) and [contact information](resources/js/coffee/ShopDialog.tsx) come from the previous site. Confirm prices and contact details before publishing.
+
+## Checks
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+npm run types:check
+npm run check
+npm run build:ssr
 ```
