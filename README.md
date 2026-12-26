@@ -42,6 +42,8 @@ The web opening runs [a cloth simulation](resources/js/coffee/cloth.ts) at 90 st
 
 [CoffeeStory.tsx](resources/js/coffee/CoffeeStory.tsx) contains the roast descriptions, brewing recipes, bean tray and visit section. The recipes are suggested starting points. The [menu](resources/js/coffee/menu.json) and [contact information](resources/js/coffee/ShopDialog.tsx) come from the previous site. Confirm prices and contact details before publishing.
 
+The standalone [menu page](resources/js/pages/Menu.tsx) is available at `/menu`. It loads the menu data separately from the home page and filters it in the browser. Edit names, descriptions and LBP prices in `menu.json`. Category illustrations and short filter labels use the category titles as keys.
+
 [The roast and tray scenes](resources/js/coffee/beanScenes.ts) load as they approach the viewport. They share the hero’s bean geometry and surface maps. The [tray simulation](resources/js/coffee/tray.ts) runs on a plane with circular collision shapes. With reduced motion enabled, roasts stack vertically and the shake button rearranges the beans in one step. If WebGL 2 is unavailable, the tray uses the same physics with illustrated beans.
 
 Regenerate the four grind samples in a background Blender session from the project root.

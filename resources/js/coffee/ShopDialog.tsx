@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react';
-import menu from './menu.json';
 
 interface ShopDialogProps {
-    panel: 'menu' | 'visit';
     onClose: () => void;
 }
 
@@ -18,9 +16,8 @@ export function InstagramLink() {
     );
 }
 
-export default function ShopDialog({ panel, onClose }: ShopDialogProps) {
+export default function ShopDialog({ onClose }: ShopDialogProps) {
     const dialog = useRef<HTMLDialogElement>(null);
-    const isMenu = panel === 'menu';
 
     useEffect(() => {
         const element = dialog.current!;
@@ -51,53 +48,24 @@ export default function ShopDialog({ panel, onClose }: ShopDialogProps) {
                         </svg>
                     </button>
                 </header>
-                <h2 id="panel-title">{isMenu ? 'Menu' : 'Come by for a cup'}</h2>
-                {isMenu ? (
-                    <>
-                        <p>All prices in Lebanese pounds (LBP)</p>
-                        {menu.map(({ title, items }, index) => (
-                            <details
-                                key={title}
-                                name="category"
-                                open={index === 0}
-                                onToggle={(event) => {
-                                    const section = event.currentTarget;
-                                    if (section.open && section.getBoundingClientRect().top < 82)
-                                        section.scrollIntoView({ block: 'start' });
-                                }}
-                            >
-                                <summary>{title}</summary>
-                                <ul>
-                                    {items.map((item) => (
-                                        <li key={item.name}>
-                                            <strong>{item.name}</strong>
-                                            <span>{item.price}</span>
-                                            <p>{item.description}</p>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </details>
-                        ))}
-                    </>
-                ) : (
-                    <address>
-                        <p>
-                            Concierge Coffee Shop
-                            <br />
-                            Badaro, Beirut, Lebanon
-                        </p>
-                        <a
-                            href="https://www.google.com/maps/search/?api=1&query=Concierge+Coffee+Badaro+Beirut"
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            Directions ↗
-                        </a>
-                        <PhoneLink />
-                        <InstagramLink />
-                        <img src="/assets/images/mascot_mobile.svg" alt="" width="128" height="171" />
-                    </address>
-                )}
+                <h2 id="panel-title">Come by for a cup</h2>
+                <address>
+                    <p>
+                        Concierge Coffee Shop
+                        <br />
+                        Badaro, Beirut, Lebanon
+                    </p>
+                    <a
+                        href="https://www.google.com/maps/search/?api=1&query=Concierge+Coffee+Badaro+Beirut"
+                        target="_blank"
+                        rel="noreferrer"
+                    >
+                        Directions ↗
+                    </a>
+                    <PhoneLink />
+                    <InstagramLink />
+                    <img src="/assets/images/mascot_mobile.svg" alt="" width="128" height="171" />
+                </address>
             </div>
         </dialog>
     );

@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import { Brewing, Roasts, BeanTray, Visit } from '../coffee/CoffeeStory';
 import ShopDialog from '../coffee/ShopDialog';
@@ -50,7 +50,7 @@ function Arrow() {
 
 export default function Home() {
     const story = useRef<HTMLElement>(null);
-    const [panel, setPanel] = useState<'menu' | 'visit' | null>(null);
+    const [visiting, setVisiting] = useState(false);
     usePour(story);
 
     function show(section: string) {
@@ -165,7 +165,7 @@ export default function Home() {
                 <Roasts />
                 <Brewing />
                 <BeanTray />
-                <Visit onVisit={() => setPanel('visit')} onTop={() => goTo(0)} />
+                <Visit onVisit={() => setVisiting(true)} onTop={() => goTo(0)} />
             </main>
             <footer className="colophon">
                 <p>© Concierge Coffee Shop · Badaro, Beirut</p>
@@ -184,7 +184,7 @@ export default function Home() {
                 <button type="button" onClick={() => show('visit')}>
                     Visit
                 </button>
-                <button type="button" className="open-menu" onClick={() => setPanel('menu')} aria-haspopup="dialog">
+                <Link className="open-menu" href="/menu">
                     Menu
                     <svg
                         width="15"
@@ -196,9 +196,9 @@ export default function Home() {
                     >
                         <path d="M0 3h15M0 9h15" />
                     </svg>
-                </button>
+                </Link>
             </nav>
-            {panel && <ShopDialog panel={panel} onClose={() => setPanel(null)} />}
+            {visiting && <ShopDialog onClose={() => setVisiting(false)} />}
         </>
     );
 }

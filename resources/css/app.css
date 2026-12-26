@@ -159,7 +159,7 @@ summary {
     letter-spacing: -0.025em;
 }
 
-.navigation button {
+.navigation :is(button, a) {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -175,9 +175,8 @@ summary {
     background: var(--color-paper);
 }
 
-.navigation button:hover,
-.shop-dialog header button:hover,
-.shop-dialog summary:hover {
+.navigation :is(button, a):hover,
+.shop-dialog header button:hover {
     background: #f4a345;
     color: var(--color-ink);
 }
@@ -308,11 +307,11 @@ html:has(.shop-dialog[open]) {
 
 .shop-dialog {
     position: fixed;
-    inset: 0 0 0 auto;
-    max-width: min(35rem, 100%);
-    width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
+    inset: 0;
+    margin: auto;
+    width: min(35rem, 92vw);
+    max-height: 90dvh;
+    overflow-y: auto;
     border: none;
     background: var(--color-paper);
     color: var(--color-ink);
@@ -324,8 +323,7 @@ html:has(.shop-dialog[open]) {
 }
 
 .dialog-paper {
-    min-height: 100%;
-    padding: 0 clamp(20px, 5vw, 50px) 70px;
+    padding: 0 clamp(20px, 5vw, 50px) 40px;
 }
 
 .shop-dialog header {
@@ -351,48 +349,6 @@ html:has(.shop-dialog[open]) {
     font-size: clamp(56px, 7vw, 84px);
     font-weight: 800;
     letter-spacing: -0.065em;
-}
-
-.dialog-paper > p {
-    margin-bottom: 24px;
-}
-
-.shop-dialog summary {
-    display: flex;
-    justify-content: space-between;
-    list-style: none;
-    padding: 12px 0;
-    border-top: 1px solid;
-    font-size: clamp(24px, 3vw, 32px);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-}
-
-.shop-dialog summary::after {
-    content: '+';
-}
-.shop-dialog details[open] summary::after {
-    content: '−';
-}
-.shop-dialog summary::-webkit-details-marker {
-    display: none;
-}
-.shop-dialog details {
-    scroll-margin-top: 82px;
-}
-
-.shop-dialog li {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 2px 12px;
-    padding: 14px 0;
-    border-top: 1px solid #160e0b3d;
-}
-
-.shop-dialog li p {
-    grid-column: 1 / -1;
-    font-size: 14px;
-    color: #68574a;
 }
 
 .shop-dialog address {
@@ -496,7 +452,7 @@ html:has(.shop-dialog[open]) {
         top: 14px;
         right: 14px;
     }
-    .navigation button {
+    .navigation :is(button, a) {
         height: 40px;
         padding-inline: 14px;
     }
@@ -537,7 +493,7 @@ html:has(.shop-dialog[open]) {
 }
 
 @media (max-width: 380px) {
-    .navigation button {
+    .navigation :is(button, a) {
         padding-inline: 10px;
     }
     .home-mark {
@@ -590,7 +546,7 @@ html:has(.shop-dialog[open]) {
         right: 10px;
         font-size: clamp(11px, 3.15vw, 14px);
     }
-    .navigation button {
+    .navigation :is(button, a) {
         height: 38px;
         padding-inline: 1.75vw;
         gap: 6px;
@@ -609,7 +565,7 @@ html:has(.shop-dialog[open]) {
     }
 }
 @media (max-width: 365px) {
-    .navigation button {
+    .navigation :is(button, a) {
         padding-inline: 1.32vw;
     }
 }
