@@ -140,6 +140,7 @@ export function airborne(material: T.MeshStandardMaterial, portrait: boolean) {
         }
         return { bean, x, y, size, amplitude, offset: new T.Vector2(), velocity: new T.Vector2(), twist: 0 };
     });
+    const origin = new T.Vector2();
     const pointer = new T.Vector2(-1000, -1000);
     const previous = pointer.clone();
     const movement = new T.Vector2(),
@@ -182,11 +183,9 @@ export function airborne(material: T.MeshStandardMaterial, portrait: boolean) {
             const phase = seconds * (0.78 + (i % 3) * 0.125) + i * 2.4;
             const radius = width * size * (portrait ? 1.85 : 1);
             const open = 1 - (1 - clamp((seconds - 1.44 - 0.068 * i) / 1.54, 0, 1)) ** 3;
-            const px =
-                lerp(portrait ? 0.18 : 0.292, x + 0.042 * Math.sin(phase * 0.83) + exit * 0.104 * Math.cos(i), open) *
-                width;
+            const px = lerp(origin.x, x + 0.042 * Math.sin(phase * 0.83) + exit * 0.104 * Math.cos(i), open) * width;
             const py =
-                lerp(0.82, y + amplitude * (0.53 * Math.cos(phase) - 0.32) - exit * (0.65 + 0.09 * (i % 4)), open) *
+                lerp(origin.y, y + amplitude * (0.53 * Math.cos(phase) - 0.32) - exit * (0.65 + 0.09 * (i % 4)), open) *
                 height;
             const r = radius + Math.min(48, width * 0.05);
             // Sweep the pointer segment between frames so a fast flick cannot skip a bean.
@@ -225,5 +224,5 @@ export function airborne(material: T.MeshStandardMaterial, portrait: boolean) {
         document.documentElement.removeEventListener('pointerleave', leave);
         window.removeEventListener('blur', leave);
     }
-    return { scene, camera, move, dispose, pointer };
+    return { scene, camera, move, dispose, pointer, origin };
 }

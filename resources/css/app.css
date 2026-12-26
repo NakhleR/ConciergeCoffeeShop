@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './coffee.css';
 
 @source '../js';
 @source not '../../src';
@@ -258,7 +259,8 @@ summary {
 }
 
 .home-mark {
-    position: absolute;
+    position: fixed;
+    z-index: 2;
     top: clamp(12px, 1.6vw, 28px);
     left: clamp(12px, 1.6vw, 28px);
     background: var(--color-ink);
@@ -581,6 +583,35 @@ html:has(.shop-dialog[open]) {
     width: 34px;
     grid-area: 1/1;
     animation: orbit 3s linear infinite;
+}
+@media (max-width: 650px) {
+    .navigation {
+        top: 12px;
+        right: 10px;
+        font-size: clamp(11px, 3.15vw, 14px);
+    }
+    .navigation button {
+        height: 38px;
+        padding-inline: 1.75vw;
+        gap: 6px;
+    }
+    .navigation svg {
+        display: none;
+    }
+    .home-mark {
+        left: 10px;
+        top: 12px;
+        height: 40px;
+        padding-inline: 2vw;
+    }
+    .home-mark img {
+        width: 16vw;
+    }
+}
+@media (max-width: 365px) {
+    .navigation button {
+        padding-inline: 1.32vw;
+    }
 }
 @keyframes orbit {
     to {

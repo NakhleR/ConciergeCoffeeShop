@@ -69,7 +69,7 @@ export function studio() {
     return texture;
 }
 
-export function finishes(t: Record<Surface, T.Texture>) {
+export function finishes(t: Record<Surface, T.Texture>, flow: T.Uniform<number>, pressure: T.Uniform<number>) {
     function finish(color: number, metalness = 0, roughness = 0.4, normal?: Surface, amount = 0.15) {
         return new T.MeshStandardMaterial({
             color,
@@ -154,9 +154,67 @@ export function finishes(t: Record<Surface, T.Texture>) {
         );
     };
     const black = finish(0x0c0705, 0.05);
-    const coffee = finish(0x662803, 0.29, 0.16, 'roast-normal', 0.15);
-    const crema = finish(0xd7ccac, 0, 0.44, 'crema-foam-normal', 0.52);
+    const coffee = finish(0x7c2804, 0.19, 0.12, 'roast-normal', 0.09);
+    coffee.onBeforeCompile = (shader) => {
+        shader.uniforms.flow = flow;
+        shader.vertexShader =
+            'uniform float flow;\n' +
+            shader.vertexShader.replace(
+                '#include <begin_vertex>',
+                `
+            #include <begin_vertex>
+            float dist = -position.y * length(modelMatrix[1].xyz);
+            float phase = 49.*dist - flow*10. + modelMatrix[3].x*18.;
+            float scale = inversesqrt(sqrt(1.+7.*max(0.,dist)));
+            transformed.xz *= scale*(1.+.065*sin(phase)+.026*sin(phase*2.17));
+            transformed.x += .0024*sin(phase*.62)*smoothstep(0.,.12,dist);
+            `,
+            );
+        shader.fragmentShader =
+            'uniform float flow;\n' +
+            shader.fragmentShader.replace(
+                '#include <opaque_fragment>',
+                `
+            float travel = vViewPosition.y * 52. - flow * 10.;
+            float streak = normal.x + .041 * sin(travel) + .023 * sin(2.3 * travel);
+            float transmission = pow(1. - max(normal.z,0.), 1.65);
+            outgoingLight += vec3(.41,.085,.01)*(.035+transmission);
+            outgoingLight += vec3(2.6,1.25,.6)*exp(-430.*pow(abs(streak+.46),2.))*(.47+.43*sin(travel*.72));
+            outgoingLight += vec3(.38,.1,.022)*exp(-64.*pow(abs(streak-.66),2.));
+            #include <opaque_fragment>
+            `,
+            );
+    };
+    const crema = finish(0xffdda2, 0, 0.39, 'crema-foam-normal', 0.56);
     crema.map = t['crema-foam'];
+    crema.onBeforeCompile = (shader) => {
+        shader.uniforms.flow = flow;
+        shader.uniforms.pressure = pressure;
+        shader.vertexShader =
+            'varying vec2 pool;\n' +
+            shader.vertexShader.replace(
+                '#include <begin_vertex>',
+                `
+            #include <begin_vertex>
+            pool = (modelMatrix * vec4(position,1.)).xz - vec2(1.725,.485);
+            `,
+            );
+        shader.fragmentShader =
+            'uniform float flow; uniform float pressure; varying vec2 pool;\n' +
+            shader.fragmentShader.replace(
+                '#include <map_fragment>',
+                `
+            vec2 d = vec2(abs(pool.x)-.108,pool.y);
+            float r = length(d);
+            float wave = sin(220.*r-flow*12.) * exp(-r*24.) * pressure;
+            vec2 uv = vMapUv + d*wave*.28;
+            vec3 foam = texture2D(map,uv).rgb;
+            float swirl = texture2D(map,uv*2.2+foam.rg*.62).r;
+            diffuseColor.rgb *= foam * (1.15+1.32*swirl + wave*.55);
+            diffuseColor.rgb *= 1.-.91*pressure*exp(-r*r*1140.);
+            `,
+            );
+    };
     return {
         Polished_walnut: wood,
         Hessian: linen,

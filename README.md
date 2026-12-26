@@ -38,7 +38,17 @@ blender --background resources/blender/Concierge.blend --python-exit-code 1 --py
 
 The web opening runs [a cloth simulation](resources/js/coffee/cloth.ts) at 90 steps per second. A short push initiates the tip. The 849 beans start in staggered layers inside the cloth. The solver resolves their contact with each other, the walls, the closed base and the counter. It uses spherical collision shapes, with friction and rotation from motion on the wood. The sack and beans share forces, so their mass affects the landing. Click the sack to replay the fall. Move the pointer to orbit the current camera focus while scrolling or paused. The browser builds the sack separately from the GLB in [sack.ts](resources/js/coffee/sack.ts). The Blender shape keys are an editable snapshot of the cloth motion. Changes to those keys do not overwrite the live simulation. The instanced spill and floating beans use [beans.ts](resources/js/coffee/beans.ts) for their trajectories and pointer response. GSAP drives the camera, extraction and mascot from scroll progress. The two stills for each screen shape are independent renders for reduced motion or unavailable WebGL. Refresh them separately from frames 43 and 152 when changing the composition.
 
-The [menu](resources/js/coffee/menu.json) and [contact information](resources/js/coffee/ShopDialog.tsx) come from the previous site. Confirm prices and contact details before publishing.
+## Edit the rest of the page
+
+[CoffeeStory.tsx](resources/js/coffee/CoffeeStory.tsx) contains the roast descriptions, brewing recipes, bean tray and visit section. The recipes are suggested starting points. The [menu](resources/js/coffee/menu.json) and [contact information](resources/js/coffee/ShopDialog.tsx) come from the previous site. Confirm prices and contact details before publishing.
+
+[The roast and tray scenes](resources/js/coffee/beanScenes.ts) load as they approach the viewport. They share the hero’s bean geometry and surface maps. The [tray simulation](resources/js/coffee/tray.ts) runs on a plane with circular collision shapes. With reduced motion enabled, roasts stack vertically and the shake button rearranges the beans in one step. If WebGL 2 is unavailable, the tray uses the same physics with illustrated beans.
+
+Regenerate the four grind samples in a background Blender session from the project root.
+
+```sh
+blender --background --python-exit-code 1 --python resources/blender/grinds.py
+```
 
 ## Checks
 
@@ -46,7 +56,7 @@ The [menu](resources/js/coffee/menu.json) and [contact information](resources/js
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
-node --test tests/cloth.mjs
+node --test tests/cloth.mjs tests/tray.mjs
 npm run types:check
 npm run check
 npm run build:ssr

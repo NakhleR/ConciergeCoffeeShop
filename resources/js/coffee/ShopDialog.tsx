@@ -6,6 +6,18 @@ interface ShopDialogProps {
     onClose: () => void;
 }
 
+export function PhoneLink() {
+    return <a href="tel:+96181309123">+961 81 309 123</a>;
+}
+
+export function InstagramLink() {
+    return (
+        <a href="https://www.instagram.com/concierge.coffee/" target="_blank" rel="noreferrer">
+            @concierge.coffee ↗
+        </a>
+    );
+}
+
 export default function ShopDialog({ panel, onClose }: ShopDialogProps) {
     const dialog = useRef<HTMLDialogElement>(null);
     const isMenu = panel === 'menu';
@@ -81,10 +93,8 @@ export default function ShopDialog({ panel, onClose }: ShopDialogProps) {
                         >
                             Directions ↗
                         </a>
-                        <a href="tel:+96181309123">+961 81 309 123</a>
-                        <a href="https://www.instagram.com/concierge.coffee/" target="_blank" rel="noreferrer">
-                            @concierge.coffee ↗
-                        </a>
+                        <PhoneLink />
+                        <InstagramLink />
                         <img src="/assets/images/mascot_mobile.svg" alt="" width="128" height="171" />
                     </address>
                 )}

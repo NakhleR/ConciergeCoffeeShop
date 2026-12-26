@@ -87,10 +87,13 @@ function contactShadows(scene: T.Scene, portrait: boolean) {
 
 function extraction(find: (name: string) => T.Mesh) {
     const crema = find('Rising_crema');
-    const nozzles = ['', '_001'].map((suffix) => ({
-        stream: find('Ristretto' + suffix),
-        drop: find('Last_drop' + suffix),
-    }));
+    const nozzles = ['', '_001'].map((suffix) => {
+        const stream = find('Ristretto' + suffix);
+        // Longitudinal subdivisions let the jet narrow and ripple as it accelerates.
+        stream.geometry.dispose();
+        stream.geometry = new T.CylinderGeometry(0.025, 0.025, 0.698, 28, 48).translate(0, -0.349, 0);
+        return { stream, drop: find('Last_drop' + suffix) };
+    });
     return (progress: number, seconds: number) => {
         const fill = smoothstep(progress, 0.41, 0.875);
         const level = lerp(0.613, 0.881, fill);
@@ -99,16 +102,11 @@ function extraction(find: (name: string) => T.Mesh) {
         crema.rotation.y = fill * 1.9;
         nozzles.forEach(({ stream, drop }, i) => {
             const t = progress - i * 0.012;
-            const start = smoothstep(t, 0.34, 0.433);
+            const start = smoothstep(t, 0.34, 0.39);
             const stop = smoothstep(t, 0.827, 0.89);
             stream.visible = start > 0 && stop < 1;
-            const width = 0.84 + 0.032 * Math.sin(seconds * 13 + i);
-            stream.scale.set(
-                width * (1 - stop),
-                ((0.03 + 1.236 - level) / 0.698) * start * (1 - stop),
-                width * (1 - stop),
-            );
-            stream.position.y = lerp(1.236, level, stop);
+            const width = (0.78 + 0.032 * Math.sin(seconds * 13 + i)) * (1 - stop);
+            stream.scale.set(width, ((0.03 + 1.236 - level) / 0.698) * start, width);
             const fall = clamp((t - 0.882) / 0.075, 0, 1);
             drop.visible = fall > 0 && fall < 1;
             drop.position.y = 1.23 - 0.4 * fall * fall;
@@ -158,7 +156,9 @@ export async function mountBar(
     scene.environment = env;
     scene.environmentIntensity = 0.39;
     scene.background = new T.Color(0x0c0708);
-    const surfaces = finishes(t);
+    const flow = new T.Uniform(0),
+        pressure = new T.Uniform(0);
+    const surfaces = finishes(t, flow, pressure);
     const find = (name: string) => model.scene.getObjectByName('bar_' + name) as T.Mesh;
     for (const obj of model.scene.children) {
         if (!(obj instanceof T.Mesh)) continue;
@@ -235,11 +235,20 @@ export async function mountBar(
         { signal },
     );
     const orbit = new T.Vector2();
+    const mouthCenter = new T.Vector3(),
+        projected = new T.Vector3();
+    let visible = true;
+    const visibility = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) last = -1;
+    });
+    visibility.observe(canvas);
     const pivot = new T.Vector3(),
         rotation = new T.Quaternion(),
         angles = new T.Euler();
     function render(now: number) {
         raf = requestAnimationFrame(render);
+        if (!visible) return;
         if (previous && now - previous < 1000 / 75 && last === read()) return;
         const dt = previous ? clamp((now - previous) * 0.001, 0, 0.15) : 0;
         previous = now;
@@ -266,6 +275,7 @@ export async function mountBar(
         }
         if (!settled) {
             const { mouth, base } = sack.update(intro);
+            mouthCenter.copy(mouth);
             contacts(intro, mouth, base);
             pile.update(intro);
             renderer.shadowMap.needsUpdate = true;
@@ -282,6 +292,7 @@ export async function mountBar(
         }
         // Orbit the point in focus without accumulating offsets on the authored camera path.
         const close = smoothstep(travel, 0, 0.32);
+        renderer.toneMappingExposure = lerp(1.05, 1.47, close);
         const distance = lerp(camera.position.z, camera.position.distanceTo(pivot.set(1.725, 0.98, 0.485)), close);
         camera.getWorldDirection(pivot).multiplyScalar(distance).add(camera.position);
         angles.set(orbit.y * lerp(0.011, 0.039, close), orbit.x * lerp(0.024, 0.061, close), 0, 'YXZ');
@@ -296,6 +307,8 @@ export async function mountBar(
         if (settled && progress < 0.3 && pile.nudge(flying.pointer, camera, width, view, height, dt)) {
             renderer.shadowMap.needsUpdate = true;
         }
+        flow.value = elapsed;
+        pressure.value = smoothstep(travel, 0.4, 0.51) * (1 - smoothstep(travel, 0.83, 0.91));
         pour(travel, elapsed);
         renderer.setClearColor(0, 0);
         renderer.clear();
@@ -307,6 +320,8 @@ export async function mountBar(
         if (progress < 0.29) {
             renderer.clearDepth();
             renderer.setViewport(0, 0, width, height);
+            projected.copy(mouthCenter).applyMatrix4(bags.matrixWorld).project(camera);
+            flying.origin.set((projected.x + 1) * 0.5, 1 - ((projected.y + 1) * 0.5 * view) / height);
             flying.move(width, height, elapsed - 0.56, progress, Math.min(dt, 0.048));
             renderer.render(flying.scene, flying.camera);
         }
@@ -330,6 +345,7 @@ export async function mountBar(
         () => {
             cancelAnimationFrame(raf);
             resize.disconnect();
+            visibility.disconnect();
             canvas.removeEventListener('webglcontextlost', lost);
             canvas.removeEventListener('webglcontextrestored', restored);
             flying.dispose();
