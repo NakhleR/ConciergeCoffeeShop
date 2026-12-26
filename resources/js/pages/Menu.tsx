@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { useRef, useState } from 'react';
+import MenuMascot from '../coffee/MenuMascot';
 import menu from '../coffee/menu.json';
 import '../../css/menu.css';
 
@@ -203,9 +204,9 @@ export default function Menu() {
                 <div className="menu-title" ref={mast}>
                     <span>Badaro, Beirut</span>
                     <div className="menu-lockup">
-                        <img src="/assets/images/mascot_left.svg" alt="" width="232" height="283" />
+                        <MenuMascot side="left" category={category} />
                         <h1>Menu</h1>
-                        <img src="/assets/images/mascot_right.svg" alt="" width="232" height="283" />
+                        <MenuMascot side="right" category={category} />
                     </div>
                     <span>Prices in LBP</span>
                 </div>
