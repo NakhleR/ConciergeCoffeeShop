@@ -1,46 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { InstagramLink, PhoneLink } from './ShopDialog';
 
-const statement =
-    'A cup of coffee starts with a cherry. Where it grew, how we roast it and the way you brew it all leave a trace in the cup.';
-
-const roasts = [
-    [
-        'Light',
-        'A short roast keeps the fruit in focus. Look for a little citrus, floral aromas and the clean finish of a cup of tea.',
-    ],
-    [
-        'Medium',
-        'A little longer in the drum brings out a rounder sweetness. Think toasted almonds, milk chocolate and a hint of ripe fruit.',
-    ],
-    [
-        'Dark',
-        'A deep roast gives the cup its weight. The fruit takes a back seat to bittersweet cocoa and a long, smoky finish.',
-    ],
-];
-
-const methods = [
-    [
-        'Espresso',
-        'Fine',
-        'Tamp the grounds evenly. For a double shot, start with 18 g of coffee and aim for 36 g in the cup in about 25 to 30 seconds.',
-    ],
-    [
-        'Filter',
-        'Medium',
-        'Rinse the paper, then add 15 g of coffee. Wet the grounds and wait 30 seconds. Slowly pour in circles until you’ve used 250 ml of water.',
-    ],
-    [
-        'French press',
-        'Coarse',
-        'Pour 500 ml of hot water over 30 g of coffee. Steep for four minutes, press the plunger gently and pour the coffee straight into your cups.',
-    ],
-    [
-        'Cold brew',
-        'Extra coarse',
-        'Stir 60 g of coffee into 600 ml of cold water. Let it steep overnight in the fridge, then strain and serve over ice.',
-    ],
-];
+import type { Shop, Story } from './content';
 
 function useScene(kind: 'roasts' | 'tray') {
     const section = useRef<HTMLElement>(null);
@@ -80,16 +41,23 @@ function useScene(kind: 'roasts' | 'tray') {
     return section;
 }
 
-export function Roasts() {
+export function Roasts({ copy }: { copy: Story }) {
+    const roasts = [
+        ['Light', copy.light],
+        ['Medium', copy.medium],
+        ['Dark', copy.dark],
+    ];
+    const words = copy.intro.split(/\s+/);
+    const step = 55 / words.length;
     const section = useScene('roasts');
     return (
         <>
             <div id="fresh">
                 <p>
-                    {statement.split(' ').map((word, index) => (
+                    {words.map((word, index) => (
                         <span
                             key={index}
-                            style={{ animationRange: 'entry ' + index * 1.94 + '% entry ' + (index * 1.94 + 13) + '%' }}
+                            style={{ animationRange: 'entry ' + index * step + '% entry ' + (index * step + 13) + '%' }}
                         >
                             {word}{' '}
                         </span>
@@ -115,7 +83,13 @@ export function Roasts() {
     );
 }
 
-export function Brewing() {
+export function Brewing({ copy }: { copy: Story }) {
+    const methods = [
+        ['Espresso', 'Fine', copy.espresso],
+        ['Filter', 'Medium', copy.filter],
+        ['French press', 'Coarse', copy.press],
+        ['Cold brew', 'Extra coarse', copy.cold_brew],
+    ];
     const [selected, setSelected] = useState<string | null>('Espresso');
     return (
         <section id="brewing" aria-labelledby="brewing-title">
@@ -175,7 +149,7 @@ export function BeanTray() {
     );
 }
 
-export function Visit({ onTop, onVisit }: { onTop: () => void; onVisit: () => void }) {
+export function Visit({ shop, onTop, onVisit }: { shop: Shop; onTop: () => void; onVisit: () => void }) {
     return (
         <section id="visit" aria-labelledby="visit-title">
             <h2 id="visit-title">
@@ -187,16 +161,16 @@ export function Visit({ onTop, onVisit }: { onTop: () => void; onVisit: () => vo
                 <div>
                     <span>Find us</span>
                     <button type="button" aria-haspopup="dialog" onClick={onVisit}>
-                        Badaro, Beirut ↗
+                        {shop.location} ↗
                     </button>
                 </div>
                 <div>
                     <span>Call us</span>
-                    <PhoneLink />
+                    <PhoneLink shop={shop} />
                 </div>
                 <div>
                     <span>Instagram</span>
-                    <InstagramLink />
+                    <InstagramLink shop={shop} />
                 </div>
             </address>
             <button type="button" className="to-top" onClick={onTop}>

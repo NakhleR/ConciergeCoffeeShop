@@ -1,7 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import MenuMascot from '../coffee/MenuMascot';
-import menu from '../coffee/menu.json';
+import type { Category } from '../coffee/content';
+import { illustrations } from '../coffee/illustrations';
 import '../../css/menu.css';
 
 const labels: Record<string, string> = {
@@ -11,31 +12,11 @@ const labels: Record<string, string> = {
 };
 const coffeeAndTea = new Set(['Hot Coffee', 'Filtered Coffee', 'Tea Selection', 'Retail Coffee (250 g)']);
 
-const illustrations: Record<string, string> = {
-    'Hot Coffee':
-        'M6 17Q5 35 20 35T34 17Z M34 19C46 13 45 29 33 29M3 37Q20 43 38 37 M15 12C19 8 10 7 16 3M23 12C28 8 19 7 24 2',
-    'Cold Drinks':
-        'M10 12H35L32 40H13ZM8 12H37M25 12L29 3H37M12 23Q16 21 21 23T33 22 M16 18L20 16 23 21M20 30L26 27 28 32 22 35Z',
-    'Filtered Coffee':
-        'M4 7H36L24 24H16ZM33 11C44 6 42 19 29 18M12 24H29M12 29L9 35Q8 40 12 40H29Q33 40 32 36L29 29M11 35Q17 32 23 35T31 35M13 11L18 19M20 11L22 19',
-    'Tea Selection':
-        'M12 17Q4 28 15 36H31Q40 28 33 17ZM13 16Q22 6 32 16M21 11V8H25V11M34 19Q46 11 41 24Q39 29 35 29M10 27Q4 25 2 14L7 15L11 21M14 40H33',
-    Refreshments:
-        'M10 17H35L32 40H13ZM8 17H36M16 17L12 5H5M23 16A9 9 0 1 1 35 21M32 13L35 8M31 13L27 10M32 13L37 15M12 24Q19 21 23 24T34 24',
-    'Retail Coffee (250 g)':
-        'M9 5H35V11H9ZM11 11L7 38Q21 41 37 38L33 11M12 34H32M27 19C22 14 12 25 17 29C23 35 33 24 27 19ZM17 29C19 24 26 25 27 19',
-    'Add-ons':
-        'M10 41H29V23Q29 17 23 16V11H16V16Q10 17 10 23ZM15 11H24M19 10V5H30L35 9M15 5H22M10 24H29M10 35H29M36 15V18',
-    Dessert:
-        'M5 21L27 11Q36 12 39 21V36H5ZM5 21H39M5 27Q10 31 15 27T25 27T35 27L39 27 M19 12A4 4 0 1 1 27 12 M23 7Q24 3 29 2',
-    Alcohol: 'M12 5H32L34 17C37 34 7 34 10 17ZM11 17Q16 14 22 17T34 17M22 29V40M13 40H31',
-};
-
 function normalize(value: string) {
     return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 }
 
-function Section({ title, items }: (typeof menu)[number]) {
+function Section({ title, items, icon }: Category) {
     return (
         <section className="menu-section">
             <h2>
@@ -50,18 +31,18 @@ function Section({ title, items }: (typeof menu)[number]) {
                     strokeLinecap="round"
                     aria-hidden="true"
                 >
-                    <path d={illustrations[title]} />
+                    <path d={illustrations[icon]} />
                 </svg>
                 {title}
             </h2>
             <ul>
-                {items.map(({ name, description, price }) => (
-                    <li key={name}>
+                {items.map(({ name, description, price }, index) => (
+                    <li key={index}>
                         <div className="price-line">
                             <strong>{name}</strong>
                             <span className="leader" aria-hidden="true" />
                             <span className="price">
-                                {price}
+                                {price.toLocaleString('en-US')}
                                 <span className="sr-only"> LBP</span>
                             </span>
                         </div>
@@ -90,7 +71,17 @@ function SearchIcon() {
     );
 }
 
-export default function Menu() {
+export default function Menu({
+    menu,
+    location,
+    preview,
+}: {
+    menu: Category[];
+    location: string;
+    preview: number | null;
+}) {
+    const home = preview ? '/admin/preview/' + preview : '/';
+    const titles = new Set(menu.map((group) => group.title.toLowerCase()));
     const [category, setCategory] = useState('All');
     const [search, setSearch] = useState('');
     const [searching, setSearching] = useState(false);
@@ -98,18 +89,36 @@ export default function Menu() {
     const searchButton = useRef<HTMLButtonElement>(null);
     const mast = useRef<HTMLDivElement>(null);
     const rail = useRef<HTMLDivElement>(null);
+    const [overflow, setOverflow] = useState(false);
+    useEffect(() => {
+        const track = rail.current!;
+        const container = track.parentElement!;
+        const measure = () => {
+            const needed = Array.from(track.children).reduce(
+                (total, child) => total + child.getBoundingClientRect().width,
+                0,
+            );
+            const crowded = needed > container.clientWidth + 1;
+            setOverflow(crowded);
+            if (!crowded) setExpanded(false);
+        };
+        const observer = new ResizeObserver(measure);
+        observer.observe(container);
+        for (const child of track.children) observer.observe(child);
+        return () => observer.disconnect();
+    }, [menu]);
     const terms = normalize(search).split(/\s+/);
     const groups = menu
         .filter((group) => category === 'All' || category === group.title)
-        .map(({ title, items }) => ({
-            title,
+        .map(({ items, ...group }) => ({
+            ...group,
             items: items.filter(({ name, description }) => {
-                const text = normalize([name, description, title].join(' '));
+                const text = normalize([name, description, group.title].join(' '));
                 return terms.every((term) => text.includes(term));
             }),
         }))
         .filter((group) => group.items.length)
-        .sort((a, b) => Number(coffeeAndTea.has(b.title)) - Number(coffeeAndTea.has(a.title)));
+        .sort((a, b) => Number(coffeeAndTea.has(b.icon)) - Number(coffeeAndTea.has(a.icon)));
     const count = groups.reduce((total, group) => total + group.items.length, 0);
 
     function resetScroll() {
@@ -140,9 +149,14 @@ export default function Menu() {
     return (
         <>
             <Head title="Menu — Concierge Coffee Shop" />
+            {preview && (
+                <a href="/admin" className="preview-badge">
+                    Preview · Editor ↗
+                </a>
+            )}
             <main className="menu-page">
                 <header className="menu-top">
-                    <Link href="/" className="cafe-link">
+                    <Link href={home} className="cafe-link">
                         <svg
                             width="20"
                             height="17"
@@ -158,7 +172,7 @@ export default function Menu() {
                             Back<span> to café</span>
                         </span>
                     </Link>
-                    <Link href="/" className="menu-brand">
+                    <Link href={home} className="menu-brand">
                         <img src="/assets/icons/concierge.svg" alt="Concierge" width="165" height="32" />
                     </Link>
                     <button
@@ -202,7 +216,7 @@ export default function Menu() {
                     )}
                 </header>
                 <div className="menu-title" ref={mast}>
-                    <span>Badaro, Beirut</span>
+                    <span>{location}</span>
                     <div className="menu-lockup">
                         <MenuMascot side="left" category={category} />
                         <h1>Menu</h1>
@@ -210,7 +224,7 @@ export default function Menu() {
                     </div>
                     <span>Prices in LBP</span>
                 </div>
-                <div className="menu-filters">
+                <div className={overflow ? 'menu-filters overflowed' : 'menu-filters'}>
                     <div
                         ref={rail}
                         role="group"
@@ -225,7 +239,9 @@ export default function Menu() {
                                 aria-pressed={category === title}
                                 onClick={() => choose(title)}
                             >
-                                {labels[title] ?? title}
+                                {Object.hasOwn(labels, title) && !titles.has(labels[title].toLowerCase())
+                                    ? labels[title]
+                                    : title}
                             </button>
                         ))}
                     </div>
@@ -278,7 +294,7 @@ export default function Menu() {
                 </div>
                 <footer>
                     <img src="/assets/icons/keyhole.svg" alt="" width="25" height="25" />
-                    <span>Concierge Coffee Shop · Badaro, Beirut</span>
+                    <span>Concierge Coffee Shop · {location}</span>
                     <button
                         type="button"
                         onClick={() =>

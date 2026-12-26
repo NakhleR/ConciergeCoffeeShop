@@ -24,6 +24,19 @@ body {
     background: var(--color-paper);
 }
 
+.preview-badge {
+    position: fixed;
+    z-index: 10;
+    bottom: 12px;
+    left: 12px;
+    background: #a63819;
+    color: var(--color-paper);
+    border-radius: 2rem;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 14px;
+}
+
 button,
 summary {
     cursor: pointer;

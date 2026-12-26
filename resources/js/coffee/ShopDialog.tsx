@@ -1,22 +1,28 @@
 import { useEffect, useRef } from 'react';
 
+import type { Shop } from './content';
 interface ShopDialogProps {
+    shop: Shop;
     onClose: () => void;
 }
 
-export function PhoneLink() {
-    return <a href="tel:+96181309123">+961 81 309 123</a>;
+export function PhoneLink({ shop }: { shop: Shop }) {
+    return <a href={'tel:' + shop.phone.replaceAll(' ', '')}>{shop.phone}</a>;
 }
 
-export function InstagramLink() {
+export function InstagramLink({ shop }: { shop: Shop }) {
     return (
-        <a href="https://www.instagram.com/concierge.coffee/" target="_blank" rel="noreferrer">
-            @concierge.coffee ↗
+        <a
+            href={'https://www.instagram.com/' + encodeURIComponent(shop.instagram) + '/'}
+            target="_blank"
+            rel="noreferrer"
+        >
+            @{shop.instagram} ↗
         </a>
     );
 }
 
-export default function ShopDialog({ onClose }: ShopDialogProps) {
+export default function ShopDialog({ shop, onClose }: ShopDialogProps) {
     const dialog = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
@@ -53,17 +59,20 @@ export default function ShopDialog({ onClose }: ShopDialogProps) {
                     <p>
                         Concierge Coffee Shop
                         <br />
-                        Badaro, Beirut, Lebanon
+                        {shop.location}
                     </p>
                     <a
-                        href="https://www.google.com/maps/search/?api=1&query=Concierge+Coffee+Badaro+Beirut"
+                        href={
+                            'https://www.google.com/maps/search/?api=1&query=' +
+                            encodeURIComponent('Concierge Coffee ' + shop.location)
+                        }
                         target="_blank"
                         rel="noreferrer"
                     >
                         Directions ↗
                     </a>
-                    <PhoneLink />
-                    <InstagramLink />
+                    <PhoneLink shop={shop} />
+                    <InstagramLink shop={shop} />
                     <img src="/assets/images/mascot_mobile.svg" alt="" width="128" height="171" />
                 </address>
             </div>

@@ -4,6 +4,8 @@
 .env.backup
 .env.production
 /.cargo/config.local.toml
+/.local/
+.env.testing
 /.codex
 /.cursor/
 /.idea

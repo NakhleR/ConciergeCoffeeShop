@@ -163,6 +163,7 @@
 }
 .menu-section h2,
 .menu-empty h2 {
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     gap: 0.32em;
@@ -191,6 +192,7 @@
     letter-spacing: -0.035em;
 }
 .price-line strong {
+    overflow-wrap: anywhere;
     font-weight: 760;
 }
 .price-line .leader {
@@ -210,6 +212,7 @@
     letter-spacing: -0.02em;
 }
 .menu-section p {
+    overflow-wrap: anywhere;
     margin: 0.28em 0 0;
     font-size: clamp(14px, 1.07vw, 18px);
     font-weight: 480;
@@ -297,26 +300,24 @@
         padding-inline: 13px;
     }
 }
-@media (max-width: 1000px) {
-    .menu-filters .more-categories {
-        display: grid;
-        place-items: center;
-        width: 48px;
-        padding: 0;
-        height: 46px;
-        border-left: 1px solid;
-        box-shadow: -10px 0 10px -5px var(--color-paper);
-        position: relative;
-    }
-    .more-categories[aria-expanded='true'] svg {
-        transform: rotate(180deg);
-    }
-    .menu-filters > div.expanded {
-        flex-wrap: wrap;
-        justify-content: start;
-        max-height: 50svh;
-        overflow-y: auto;
-    }
+.menu-filters.overflowed .more-categories {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    padding: 0;
+    height: 46px;
+    border-left: 1px solid;
+    box-shadow: -10px 0 10px -5px var(--color-paper);
+    position: relative;
+}
+.more-categories[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+}
+.menu-filters > div.expanded {
+    flex-wrap: wrap;
+    justify-content: start;
+    max-height: 50svh;
+    overflow-y: auto;
 }
 @media (max-width: 800px) {
     .menu-page {

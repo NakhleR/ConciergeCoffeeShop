@@ -7,8 +7,8 @@ fn database(env: &Env) -> Database {
 
     database
         .add_connection(
-            "postgres",
-            ConnectionConfig::new("postgres://postgres@127.0.0.1/laravel"),
+            "mysql",
+            ConnectionConfig::new("mysql://concierge@127.0.0.1/concierge_coffee"),
         )
         .apply_env(env);
 

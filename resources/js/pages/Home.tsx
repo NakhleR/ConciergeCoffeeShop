@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import { Brewing, Roasts, BeanTray, Visit } from '../coffee/CoffeeStory';
+import type { Shop, Story } from '../coffee/content';
 import ShopDialog from '../coffee/ShopDialog';
 import { usePour } from '../coffee/usePour';
 
@@ -48,7 +49,7 @@ function Arrow() {
     );
 }
 
-export default function Home() {
+export default function Home({ shop, storyCopy, preview }: { shop: Shop; storyCopy: Story; preview: number | null }) {
     const story = useRef<HTMLElement>(null);
     const [visiting, setVisiting] = useState(false);
     usePour(story);
@@ -70,7 +71,12 @@ export default function Home() {
 
     return (
         <>
-            <Head title="Concierge Coffee Shop — Badaro, Beirut" />
+            <Head title={'Concierge Coffee Shop — ' + shop.location} />
+            {preview && (
+                <a href="/admin" className="preview-badge">
+                    Preview · Editor ↗
+                </a>
+            )}
             <main>
                 <section ref={story} className="story">
                     <div className="stage">
@@ -122,10 +128,7 @@ export default function Home() {
                                 <br />
                                 fresh
                             </p>
-                            <aside className="grind-note">
-                                The aroma hits first. A fresh grind releases the oils inside each bean, just before the
-                                water meets the coffee.
-                            </aside>
+                            <aside className="grind-note">{storyCopy.grind}</aside>
                             <p className="shot">
                                 The
                                 <br />
@@ -136,10 +139,7 @@ export default function Home() {
                                 <br />
                                 crema
                             </p>
-                            <aside className="crema-note">
-                                That golden layer is crema. Tiny bubbles rise through the espresso and settle on the
-                                surface as the last drop falls.
-                            </aside>
+                            <aside className="crema-note">{storyCopy.crema}</aside>
                         </div>
                         <p className="sr-only">
                             Freshly ground coffee, a double shot of espresso and a golden layer of crema.
@@ -162,13 +162,13 @@ export default function Home() {
                         <img src="/assets/icons/concierge.svg" alt="" width="95" height="19" />
                     </button>
                 </section>
-                <Roasts />
-                <Brewing />
+                <Roasts copy={storyCopy} />
+                <Brewing copy={storyCopy} />
                 <BeanTray />
-                <Visit onVisit={() => setVisiting(true)} onTop={() => goTo(0)} />
+                <Visit shop={shop} onVisit={() => setVisiting(true)} onTop={() => goTo(0)} />
             </main>
             <footer className="colophon">
-                <p>© Concierge Coffee Shop · Badaro, Beirut</p>
+                <p>© Concierge Coffee Shop · {shop.location}</p>
                 <img src="/assets/icons/concierge.svg" alt="Concierge" width="388" height="75" />
             </footer>
             <nav className="navigation" aria-label="Main">
@@ -184,7 +184,7 @@ export default function Home() {
                 <button type="button" onClick={() => show('visit')}>
                     Visit
                 </button>
-                <Link className="open-menu" href="/menu">
+                <Link className="open-menu" href={preview ? '/admin/preview/' + preview + '/menu' : '/menu'}>
                     Menu
                     <svg
                         width="15"
@@ -198,7 +198,7 @@ export default function Home() {
                     </svg>
                 </Link>
             </nav>
-            {visiting && <ShopDialog onClose={() => setVisiting(false)} />}
+            {visiting && <ShopDialog shop={shop} onClose={() => setVisiting(false)} />}
         </>
     );
 }

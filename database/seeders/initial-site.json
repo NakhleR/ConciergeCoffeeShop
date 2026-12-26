@@ -1,0 +1,522 @@
+{
+    "menu": [
+        {
+            "title": "Hot Coffee",
+            "icon": "Hot Coffee",
+            "visible": true,
+            "items": [
+                {
+                    "name": "Espresso",
+                    "description": "Rich, concentrated coffee shot",
+                    "price": 225000,
+                    "visible": true
+                },
+                {
+                    "name": "Double Espresso",
+                    "description": "Double shot of our premium espresso",
+                    "price": 290000,
+                    "visible": true
+                },
+                {
+                    "name": "Long Black",
+                    "description": "Espresso with hot water, preserving the crema",
+                    "price": 300000,
+                    "visible": true
+                },
+                {
+                    "name": "Cortado",
+                    "description": "Equal parts espresso and warm steamed milk",
+                    "price": 330000,
+                    "visible": true
+                },
+                {
+                    "name": "Macchiato",
+                    "description": "Espresso \"marked\" with a dollop of foamed milk",
+                    "price": 300000,
+                    "visible": true
+                },
+                {
+                    "name": "Cappuccino",
+                    "description": "Espresso with steamed milk and thick foam layer",
+                    "price": 350000,
+                    "visible": true
+                },
+                {
+                    "name": "Latte",
+                    "description": "Espresso with steamed milk and light foam",
+                    "price": 360000,
+                    "visible": true
+                },
+                {
+                    "name": "Flat White",
+                    "description": "Double shot espresso with microfoam milk",
+                    "price": 360000,
+                    "visible": true
+                },
+                {
+                    "name": "Raw Hot Chocolate",
+                    "description": "Rich, organic hot chocolate made from raw cacao",
+                    "price": 400000,
+                    "visible": true
+                },
+                {
+                    "name": "Mocha",
+                    "description": "Espresso with steamed milk and chocolate",
+                    "price": 400000,
+                    "visible": true
+                },
+                {
+                    "name": "White Mocha",
+                    "description": "Espresso with steamed milk and white chocolate",
+                    "price": 400000,
+                    "visible": true
+                },
+                {
+                    "name": "Caramel Macchiato",
+                    "description": "Vanilla latte with caramel drizzle",
+                    "price": 400000,
+                    "visible": true
+                },
+                {
+                    "name": "Spanish Latte",
+                    "description": "Latte with condensed milk",
+                    "price": 390000,
+                    "visible": true
+                },
+                {
+                    "name": "Matcha Vanilla",
+                    "description": "Premium matcha with vanilla and steamed milk",
+                    "price": 410000,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "title": "Cold Drinks",
+            "icon": "Cold Drinks",
+            "visible": true,
+            "items": [
+                {
+                    "name": "Iced Latte",
+                    "description": "Chilled espresso with cold milk over ice",
+                    "price": 390000,
+                    "visible": true
+                },
+                {
+                    "name": "Iced Spanish Latte",
+                    "description": "Cold version of our Spanish latte",
+                    "price": 430000,
+                    "visible": true
+                },
+                {
+                    "name": "Iced Caramel Macchiato",
+                    "description": "Cold caramel macchiato over ice",
+                    "price": 400000,
+                    "visible": true
+                },
+                {
+                    "name": "Double Shot Ice Shaken",
+                    "description": "Shaken espresso over ice for maximum flavor",
+                    "price": 420000,
+                    "visible": true
+                },
+                {
+                    "name": "Iced Americano",
+                    "description": "Espresso shots with cold water over ice",
+                    "price": 350000,
+                    "visible": true
+                },
+                {
+                    "name": "Pistachio",
+                    "description": "Creamy pistachio flavored drink",
+                    "price": 420000,
+                    "visible": true
+                },
+                {
+                    "name": "Cold Drip",
+                    "description": "Slow-dripped cold coffee for smooth taste",
+                    "price": 450000,
+                    "visible": true
+                },
+                {
+                    "name": "Cold Brew",
+                    "description": "Smooth, cold-brewed coffee served over ice",
+                    "price": 420000,
+                    "visible": true
+                },
+                {
+                    "name": "Affogato",
+                    "description": "Vanilla or pistachio ice cream \"drowned\" in hot espresso",
+                    "price": 400000,
+                    "visible": true
+                },
+                {
+                    "name": "Iced Matcha Vanilla",
+                    "description": "Chilled matcha latte with vanilla",
+                    "price": 410000,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "title": "Filtered Coffee",
+            "icon": "Filtered Coffee",
+            "visible": true,
+            "items": [
+                {
+                    "name": "V60 Ethiopian",
+                    "description": "Single origin Ethiopian beans, pour-over method",
+                    "price": 360000,
+                    "visible": true
+                },
+                {
+                    "name": "V60 Colombian",
+                    "description": "Colombian single origin, V60 pour-over",
+                    "price": 360000,
+                    "visible": true
+                },
+                {
+                    "name": "V60 Uganda",
+                    "description": "Ugandan single origin coffee",
+                    "price": 360000,
+                    "visible": true
+                },
+                {
+                    "name": "V60 Organic",
+                    "description": "Certified organic coffee beans",
+                    "price": 400000,
+                    "visible": true
+                },
+                {
+                    "name": "V60 Tanzanian",
+                    "description": "Tanzanian single origin pour-over",
+                    "price": 360000,
+                    "visible": true
+                },
+                {
+                    "name": "V60 Sumatra",
+                    "description": "Indonesian Sumatra beans",
+                    "price": 360000,
+                    "visible": true
+                },
+                {
+                    "name": "V60 Decaf",
+                    "description": "Decaffeinated coffee, full flavor",
+                    "price": 360000,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "title": "Tea Selection",
+            "icon": "Tea Selection",
+            "visible": true,
+            "items": [
+                {
+                    "name": "Black Tea",
+                    "description": "Classic black tea blend",
+                    "price": 250000,
+                    "visible": true
+                },
+                {
+                    "name": "Chamomile Tea",
+                    "description": "Soothing chamomile herbal tea",
+                    "price": 250000,
+                    "visible": true
+                },
+                {
+                    "name": "Fresh Ginger Tea",
+                    "description": "Warming fresh ginger tea",
+                    "price": 250000,
+                    "visible": true
+                },
+                {
+                    "name": "Zhurat",
+                    "description": "Traditional Lebanese herbal tea blend",
+                    "price": 250000,
+                    "visible": true
+                },
+                {
+                    "name": "Green Tea",
+                    "description": "Premium green tea",
+                    "price": 250000,
+                    "visible": true
+                },
+                {
+                    "name": "Matte",
+                    "description": "South American yerba mate",
+                    "price": 350000,
+                    "visible": true
+                },
+                {
+                    "name": "Rosemary Tea",
+                    "description": "Aromatic rosemary herbal tea",
+                    "price": 250000,
+                    "visible": true
+                },
+                {
+                    "name": "Lemongrass Tea",
+                    "description": "Refreshing lemongrass herbal tea",
+                    "price": 250000,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "title": "Refreshments",
+            "icon": "Refreshments",
+            "visible": true,
+            "items": [
+                {
+                    "name": "Orange Juice",
+                    "description": "Fresh squeezed orange juice",
+                    "price": 300000,
+                    "visible": true
+                },
+                {
+                    "name": "Lemonade",
+                    "description": "Fresh lemonade (add passion fruit or strawberry)",
+                    "price": 300000,
+                    "visible": true
+                },
+                {
+                    "name": "Mint Zest",
+                    "description": "Refreshing mint-infused drink",
+                    "price": 280000,
+                    "visible": true
+                },
+                {
+                    "name": "Ice Tea (Peach/Raspberry/Lemon)",
+                    "description": "Refreshing iced tea in peach, raspberry, or lemon flavor",
+                    "price": 280000,
+                    "visible": true
+                },
+                {
+                    "name": "Fizzy Ice Tea",
+                    "description": "Sparkling iced tea for extra refreshment",
+                    "price": 320000,
+                    "visible": true
+                },
+                {
+                    "name": "Mixed Berries Smoothie",
+                    "description": "Blend of mixed berries",
+                    "price": 410000,
+                    "visible": true
+                },
+                {
+                    "name": "Mango-Passionfruit Smoothie",
+                    "description": "Tropical smoothie with mango and passionfruit",
+                    "price": 480000,
+                    "visible": true
+                },
+                {
+                    "name": "Strawberry Smoothie",
+                    "description": "Fresh strawberry smoothie",
+                    "price": 410000,
+                    "visible": true
+                },
+                {
+                    "name": "Kiwi Smoothie",
+                    "description": "Fresh kiwi smoothie",
+                    "price": 410000,
+                    "visible": true
+                },
+                {
+                    "name": "Water",
+                    "description": "Still water",
+                    "price": 50000,
+                    "visible": true
+                },
+                {
+                    "name": "Sparkling Water",
+                    "description": "Sparkling mineral water",
+                    "price": 140000,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "title": "Retail Coffee (250 g)",
+            "icon": "Retail Coffee (250 g)",
+            "visible": true,
+            "items": [
+                {
+                    "name": "Concierge Blend",
+                    "description": "Our signature house blend, perfect for home brewing",
+                    "price": 850000,
+                    "visible": true
+                },
+                {
+                    "name": "Tanzanian Blend",
+                    "description": "Premium Tanzanian coffee beans",
+                    "price": 850000,
+                    "visible": true
+                },
+                {
+                    "name": "Ethiopian Blend",
+                    "description": "Single origin Ethiopian coffee beans",
+                    "price": 850000,
+                    "visible": true
+                },
+                {
+                    "name": "Colombian Blend",
+                    "description": "Colombian coffee beans for home brewing",
+                    "price": 850000,
+                    "visible": true
+                },
+                {
+                    "name": "Organic Blend",
+                    "description": "Certified organic coffee beans",
+                    "price": 900000,
+                    "visible": true
+                },
+                {
+                    "name": "Uganda Blend",
+                    "description": "Ugandan single origin beans",
+                    "price": 850000,
+                    "visible": true
+                },
+                {
+                    "name": "Sumatra Blend",
+                    "description": "Indonesian Sumatra coffee beans",
+                    "price": 850000,
+                    "visible": true
+                },
+                {
+                    "name": "Decaf Blend",
+                    "description": "Decaffeinated coffee beans, full flavor",
+                    "price": 850000,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "title": "Add-ons",
+            "icon": "Add-ons",
+            "visible": true,
+            "items": [
+                {
+                    "name": "Shot Espresso",
+                    "description": "Add an extra shot to any drink",
+                    "price": 95000,
+                    "visible": true
+                },
+                {
+                    "name": "Syrups",
+                    "description": "Vanilla, caramel, hazelnut, or other flavors",
+                    "price": 70000,
+                    "visible": true
+                },
+                {
+                    "name": "Sauce",
+                    "description": "Chocolate or caramel sauce",
+                    "price": 60000,
+                    "visible": true
+                },
+                {
+                    "name": "Honey",
+                    "description": "Natural honey sweetener",
+                    "price": 70000,
+                    "visible": true
+                },
+                {
+                    "name": "Condensed Milk",
+                    "description": "Sweet condensed milk",
+                    "price": 70000,
+                    "visible": true
+                },
+                {
+                    "name": "Milk (All Types)",
+                    "description": "Oat, almond, soy, or regular milk",
+                    "price": 70000,
+                    "visible": true
+                },
+                {
+                    "name": "Açaí",
+                    "description": "Superfood açaí berry add-on",
+                    "price": 80000,
+                    "visible": true
+                },
+                {
+                    "name": "Peanut Butter",
+                    "description": "Creamy peanut butter",
+                    "price": 70000,
+                    "visible": true
+                },
+                {
+                    "name": "Pistachio/Vanilla Ice Cream",
+                    "description": "Scoop of pistachio or vanilla ice cream",
+                    "price": 90000,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "title": "Dessert",
+            "icon": "Dessert",
+            "visible": true,
+            "items": [
+                {
+                    "name": "Cookies",
+                    "description": "Freshly baked cookies",
+                    "price": 240000,
+                    "visible": true
+                },
+                {
+                    "name": "Brownies",
+                    "description": "Rich chocolate brownies",
+                    "price": 300000,
+                    "visible": true
+                },
+                {
+                    "name": "Chocolate Bar",
+                    "description": "Premium chocolate bar with protein",
+                    "price": 220000,
+                    "visible": true
+                }
+            ]
+        },
+        {
+            "title": "Alcohol",
+            "icon": "Alcohol",
+            "visible": true,
+            "items": [
+                {
+                    "name": "Beer",
+                    "description": "Local or imported beer",
+                    "price": 250000,
+                    "visible": true
+                },
+                {
+                    "name": "Red Wine",
+                    "description": "Selection of red wines",
+                    "price": 360000,
+                    "visible": true
+                },
+                {
+                    "name": "Rosé Wine",
+                    "description": "Refreshing rosé wine",
+                    "price": 360000,
+                    "visible": true
+                }
+            ]
+        }
+    ],
+    "shop": {
+        "location": "Badaro, Beirut",
+        "phone": "+961 81 309 123",
+        "instagram": "concierge.coffee"
+    },
+    "story": {
+        "intro": "A cup of coffee starts with a cherry. Where it grew, how we roast it and the way you brew it all leave a trace in the cup.",
+        "light": "A short roast keeps the fruit in focus. Look for a little citrus, floral aromas and the clean finish of a cup of tea.",
+        "medium": "A little longer in the drum brings out a rounder sweetness. Think toasted almonds, milk chocolate and a hint of ripe fruit.",
+        "dark": "A deep roast gives the cup its weight. The fruit takes a back seat to bittersweet cocoa and a long, smoky finish.",
+        "espresso": "Tamp the grounds evenly. For a double shot, start with 18 g of coffee and aim for 36 g in the cup in about 25 to 30 seconds.",
+        "filter": "Rinse the paper, then add 15 g of coffee. Wet the grounds and wait 30 seconds. Slowly pour in circles until you’ve used 250 ml of water.",
+        "press": "Pour 500 ml of hot water over 30 g of coffee. Steep for four minutes, press the plunger gently and pour the coffee straight into your cups.",
+        "cold_brew": "Stir 60 g of coffee into 600 ml of cold water. Let it steep overnight in the fridge, then strain and serve over ice.",
+        "grind": "The aroma hits first. A fresh grind releases the oils inside each bean, just before the water meets the coffee.",
+        "crema": "That golden layer is crema. Tiny bubbles rise through the espresso and settle on the surface as the last drop falls."
+    }
+}
