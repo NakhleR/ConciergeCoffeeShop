@@ -3,16 +3,6 @@ import { useRef, useState } from 'react';
 import ShopDialog from '../coffee/ShopDialog';
 import { usePour } from '../coffee/usePour';
 
-const beans = [
-    { model: 0, left: 4, top: 65, size: 10, angle: -12 },
-    { model: 2, left: 24, top: 32, size: 5.8, angle: 57 },
-    { model: 3, left: 40, top: 61, size: 4.2, angle: -52 },
-    { model: 1, left: 54, top: 41, size: 3.2, angle: 53 },
-    { model: 0, left: 75, top: 94, size: 10.6, angle: 69 },
-    { model: 4, left: 94, top: 62, size: 8.1, angle: 4 },
-    { model: 2, left: 95, top: 24, size: 4.2, angle: -37 },
-];
-
 function Mascot() {
     return (
         <div className="mascot" aria-hidden="true">
@@ -103,7 +93,19 @@ export default function Home() {
                             alt="A Concierge espresso machine and an open sack of coffee beans on the wooden café bar."
                         />
                         <Frame scene="crema" alt="" />
-                        <video muted playsInline preload="none" aria-hidden="true" />
+                        <button hidden type="button" className="replay" aria-label="Replay the falling coffee sack">
+                            <svg
+                                width="23"
+                                height="23"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                            >
+                                <path d="M4 11a8 8 0 1 1 2.4 6.7M4 4v7h7" />
+                            </svg>
+                        </button>
                     </div>
 
                     <div className="masthead">
@@ -113,25 +115,7 @@ export default function Home() {
                         <Mascot />
                     </div>
 
-                    <div className="floating" aria-hidden="true">
-                        {beans.map(({ model, left, top, size, angle }, i) => (
-                            <div
-                                key={left}
-                                className="bean"
-                                style={{ left: left + '%', top: top + '%', width: size + 'vw' }}
-                            >
-                                <div className="flight">
-                                    <img
-                                        alt=""
-                                        width="300"
-                                        height="270"
-                                        src={`/images/hero/bean-${model}.webp`}
-                                        style={{ rotate: angle + 'deg', animationDelay: -i * 1.3 + 's' }}
-                                    />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <canvas className="cafe" aria-hidden="true" />
                     <div className="captions" aria-hidden="true">
                         <p className="ground">
                             Ground

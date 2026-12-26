@@ -5,97 +5,6 @@ import type { RefObject } from 'react';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-// The first 42 frames play once. Scrubbing starts on the settled counter.
-const spill = 42 / 30;
-
-function scrubVideo(video: HTMLVideoElement, portrait: boolean) {
-    let progress = 0;
-    let desiredTime = 0;
-    const seek = () => {
-        if (video.readyState < 1 || video.seeking) return;
-        if (Math.abs(video.currentTime - desiredTime) > 0.01) video.currentTime = desiredTime;
-    };
-
-    const opening = gsap
-        .timeline({ paused: true })
-        .to('.opening', { autoAlpha: 0, duration: 0.3 }, 0)
-        .to('.loading-beans', { scale: 1.8, duration: 0.42, ease: 'power2.in' }, 0)
-        .from(
-            '.flight',
-            {
-                x: (_, element: HTMLElement) =>
-                    window.innerWidth * (portrait ? 0.16 : 0.29) - element.parentElement!.offsetLeft,
-                y: (_, element: HTMLElement) => window.innerHeight * 0.81 - element.parentElement!.offsetTop,
-                rotation: -210,
-                scale: 0.08,
-                opacity: 0,
-                ease: 'power2.out',
-                stagger: 0.085,
-                duration: 1.2,
-            },
-            0.72,
-        );
-
-    const beans = { time: 0 };
-    const pour = gsap.to(beans, {
-        paused: true,
-        time: spill,
-        duration: spill,
-        ease: 'none',
-        onUpdate() {
-            desiredTime = beans.time;
-            seek();
-        },
-        onComplete() {
-            video.style.opacity = '0';
-        },
-    });
-
-    const show = (position: number) => {
-        progress = position;
-        pour.pause();
-        opening.progress(1);
-        if (!Number.isFinite(video.duration) || video.error) return;
-        desiredTime = spill + progress * (video.duration - 1 / 30 - spill);
-        seek();
-        video.style.opacity = progress > 0 && progress < 1 ? '1' : '0';
-    };
-
-    const fallback = gsap.delayedCall(1.6, () => opening.play());
-    const loaded = () => {
-        if (progress > 0 || opening.progress() > 0) {
-            show(progress);
-            return;
-        }
-        fallback.kill();
-        video.style.opacity = '1';
-        opening.play();
-        pour.play();
-    };
-    const failed = () => {
-        video.style.opacity = '0';
-        opening.progress(1);
-    };
-
-    video.addEventListener('loadeddata', loaded, { once: true });
-    video.addEventListener('error', failed);
-    video.addEventListener('seeked', seek);
-    video.preload = 'auto';
-    video.src = portrait ? '/images/hero/pour-portrait.mp4' : '/images/hero/pour.mp4';
-
-    return {
-        show,
-        dispose() {
-            video.removeEventListener('loadeddata', loaded);
-            video.removeEventListener('error', failed);
-            video.removeEventListener('seeked', seek);
-            video.removeAttribute('src');
-            video.style.opacity = '0';
-            video.load();
-        },
-    };
-}
-
 export function usePour(story: RefObject<HTMLElement | null>) {
     useGSAP(
         () => {
@@ -107,10 +16,28 @@ export function usePour(story: RefObject<HTMLElement | null>) {
                 },
                 (context) => {
                     const root = story.current!;
-                    const video = root.querySelector('video')!;
                     const portrait = Boolean(context.conditions?.portrait);
-                    const film = scrubVideo(video, portrait);
                     const playhead = { position: 0 };
+                    const abort = new AbortController();
+                    const canvas = root.querySelector('canvas')!;
+                    const bar = root.querySelector<HTMLElement>('.bar')!;
+                    const reveal = gsap
+                        .timeline({ paused: true })
+                        .to('.opening', { autoAlpha: 0, duration: 0.3 }, 0)
+                        .to('.loading-beans', { scale: 1.8, duration: 0.42, ease: 'power2.in' }, 0);
+                    const timeout = gsap.delayedCall(1.5, () => {
+                        reveal.play();
+                    });
+                    void import('./bar')
+                        .then(({ mountBar }) => mountBar(canvas, bar, portrait, abort.signal, () => playhead.position))
+                        .catch((error: unknown) => {
+                            if (!abort.signal.aborted) console.warn('Using the stills for the coffee bar.', error);
+                        })
+                        .finally(() => {
+                            if (abort.signal.aborted) return;
+                            timeout.kill();
+                            reveal.play();
+                        });
                     const timeline = gsap.timeline({
                         defaults: { ease: 'none' },
                         scrollTrigger: {
@@ -155,30 +82,9 @@ export function usePour(story: RefObject<HTMLElement | null>) {
                         .to('.mascot', { autoAlpha: 0, duration: 2 }, 14)
                         .to('.masthead', { yPercent: -101, duration: 17, ease: 'power1.inOut' }, 11)
                         .to('.bar', { top: 0, duration: 17, ease: 'power1.inOut' }, 11)
-                        .to(
-                            '.bean',
-                            {
-                                y: (index) => (-(42 + (index % 3) * 25) * window.innerHeight) / 100,
-                                rotation: (index) => (index % 2 ? 1 : -1) * 175,
-                                xPercent: (index) => (index % 2 ? 1 : -1) * 75,
-                                duration: 27,
-                                stagger: 0.6,
-                                ease: 'power1.in',
-                            },
-                            0,
-                        )
-                        .to('.floating', { autoAlpha: 0, duration: 5 }, 22)
                         .to('.home-mark', { autoAlpha: 1, duration: 3 }, 25)
-                        .to(
-                            playhead,
-                            {
-                                position: 1,
-                                duration: 81,
-                                onUpdate: () => film.show(playhead.position),
-                            },
-                            15,
-                        )
-                        .to('.bar video, .counter', { objectPosition: '50% 50%', duration: 19 }, 15)
+                        .to(playhead, { position: 1, duration: 100 }, 0)
+                        .to('.counter', { objectPosition: '50% 50%', duration: 19 }, 15)
                         .to('.crema', { opacity: 1, duration: 12 }, 56)
                         .to('.back', { autoAlpha: 1, duration: 4 }, 96);
 
@@ -209,7 +115,7 @@ export function usePour(story: RefObject<HTMLElement | null>) {
                             90,
                         );
 
-                    return () => film.dispose();
+                    return () => abort.abort();
                 },
             );
             return () => media.revert();

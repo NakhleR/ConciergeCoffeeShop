@@ -17,16 +17,26 @@ For a local preview using built assets, run `npm run build` and then `cargo run 
 
 ## Edit the hero
 
-Open [the desktop scene](resources/blender/Concierge.blend) or [the portrait scene](resources/blender/Portrait.blend) in Blender 5.3. Both use Cycles. Use the active camera view and scrub the timeline to preview the scene. Choose CPU rendering if your machine has no compatible GPU.
+Open [the desktop scene](resources/blender/Concierge.blend) or [the portrait scene](resources/blender/Portrait.blend) in Blender 5.3. Both use Cycles. The 43 sack shape keys store sampled poses from the browser cloth solver. Use the active camera view and scrub the timeline to preview the scene. Choose CPU rendering if your machine has no compatible GPU.
 
-| Frames at 30 fps | Action |
+| Blender frames | Action |
 | --- | --- |
-| 1–42 | Beans spill onto the walnut counter |
-| 43–88 | Camera moves from the bar to the espresso machine |
-| 89–137 | Two streams fill the cup |
-| 138–152 | Final drops and crema |
+| 1–12 | The sack stands upright on its closed seam |
+| 13–22 | It tips forward until the lip hits the counter |
+| 23–42 | The cloth settles and the spilled beans bounce and roll |
+| 43–88 | The camera moves toward the espresso machine |
+| 89–137 | Two streams fill the demitasse |
+| 138–152 | The final drops fall and the crema settles |
 
-The browser loads one silent MP4 from [the hero assets](public/images/hero), selected by screen shape. Frames 43 and 152 supply the stills for reduced motion and video fallback. When changing the timing, update [usePour.ts](resources/js/coffee/usePour.ts) to match. The floating beans use isolated renders of the same model. The animated mascot uses the original SVG with separate clips for the character and upper cup.
+The browser uses Three.js and WebGL 2. In [the hero assets](public/images/hero), `concierge.glb` contains the foreground model and `motion.json` contains both camera tracks and the settled bean positions. The shelves use a separate Cycles backdrop. The Blender files and website share the walnut and burlap textures. The other web materials and lights are set up in [materials.ts](resources/js/coffee/materials.ts) and [bar.ts](resources/js/coffee/bar.ts).
+
+To refresh the model and motion data after editing the scenes, run this from the project root with Blender 5.3 on your path. The exporter works on a temporary scene in memory. Keep the collection numbers, object names and material names when editing.
+
+```sh
+blender --background resources/blender/Concierge.blend --python-exit-code 1 --python resources/blender/export.py
+```
+
+The web opening runs [a cloth simulation](resources/js/coffee/cloth.ts) at 90 steps per second. A short push initiates the tip. Distance constraints model tension in the fabric and approximate the support from the coffee. Counter friction and gravity determine the landing. Click the sack to replay the fall. The browser builds the sack separately from the GLB in [sack.ts](resources/js/coffee/sack.ts). The Blender shape keys are an editable snapshot of the cloth motion. Changes to those keys do not overwrite the live simulation. The instanced spill and floating beans use [beans.ts](resources/js/coffee/beans.ts) for their trajectories and pointer response. GSAP drives the camera, extraction and mascot from scroll progress. The two stills for each screen shape are independent renders for reduced motion or unavailable WebGL. Refresh them separately from frames 43 and 152 when changing the composition.
 
 The [menu](resources/js/coffee/menu.json) and [contact information](resources/js/coffee/ShopDialog.tsx) come from the previous site. Confirm prices and contact details before publishing.
 
@@ -36,6 +46,7 @@ The [menu](resources/js/coffee/menu.json) and [contact information](resources/js
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
+node --test tests/cloth.mjs
 npm run types:check
 npm run check
 npm run build:ssr
