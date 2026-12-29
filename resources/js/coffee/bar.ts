@@ -108,7 +108,7 @@ export async function mountBar(
     read: () => number,
 ) {
     const [model, t, motion] = await Promise.all([
-        new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(base + 'concierge.glb?v=2'),
+        new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(base + 'concierge.glb?v=3'),
         loadSurfaces(),
         fetch(base + 'motion.json', { signal }).then((response) => response.json() as Promise<Motion>),
     ]);
@@ -261,16 +261,20 @@ export async function mountBar(
         const distance = lerp(camera.position.z, camera.position.distanceTo(pivot.set(1.725, 0.98, 0.485)), close);
         camera.getWorldDirection(pivot).multiplyScalar(distance).add(camera.position);
         const shot = smoothstep(travel, 0.36, 0.67) * (1 - smoothstep(travel, 0.79, 0.99));
+        const approach = smoothstep(travel, 0.27, 0.43) * (1 - smoothstep(travel, 0.5, 0.68));
+        const turn = smoothstep(travel, 0.58, 0.78) * (1 - smoothstep(travel, 0.8, 1));
         angles.set(
-            orbit.y * lerp(0.011, 0.039, close) - 0.208 * shot,
-            orbit.x * lerp(0.024, 0.061, close) + 0.305 * shot,
+            orbit.y * lerp(0.011, 0.039, close) - 0.25 * shot,
+            orbit.x * lerp(0.024, 0.061, close) + 0.305 * shot - 0.155 * approach + 0.137 * turn,
             0,
             'YXZ',
         );
         rotation.setFromEuler(angles);
         camera.position.sub(pivot).applyQuaternion(rotation).add(pivot);
         camera.quaternion.premultiply(rotation);
+        camera.rotateX(0.024 * shot + 0.033 * smoothstep(travel, 0.79, 0.995));
         camera.aspect = width / view;
+        camera.near = lerp(0.025, 0.17, close);
         const sensor = portrait ? Math.max(1, 0.535 / camera.aspect) : Math.max(1 / camera.aspect, 0.395);
         const macro = lens * (1 + shot * (portrait ? 0.26 : 0.09));
         camera.fov = T.MathUtils.radToDeg(2 * Math.atan((18 * sensor) / macro));

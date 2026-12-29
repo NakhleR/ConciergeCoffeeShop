@@ -155,15 +155,22 @@ export function finishes(t: Record<Surface, T.Texture>) {
         );
     };
     const black = finish(0x0c0705, 0.05);
-    const nozzle = finish(0xc4bfb4, 0.98, 0.16, 'steel-normal', 0.025);
+    const nozzle = finish(0xd5d9df, 0.99, 0.135, 'steel-normal', 0.029);
     nozzle.onBeforeCompile = (shader) => {
         shader.fragmentShader = shader.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
         vec3 reflection=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-        float windowEdge=exp(-pow(abs(reflection.x+.63)*9.,2.))*smoothstep(.08,.75,reflection.z);
-        float bounce=pow(max(0.,-reflection.y),2.);
-        outgoingLight=outgoingLight*vec3(.69,.72,.84)+vec3(.48,.56,.7)*windowEdge+vec3(.16,.067,.025)*bounce;
+        // The broad face of the splitter catches the side window and the demitasse below.
+        float panel=exp(-pow(abs(reflection.y-.17)*3.2,4.))*smoothstep(.14,.62,-reflection.x);
+        float frame=1.-.81*exp(-pow(abs(reflection.z+.04)*9.,2.));
+        float highlight=exp(-pow(abs(reflection.x+.63)*9.,2.))*smoothstep(.08,.75,reflection.z);
+        float porcelain=pow(max(0.,-reflection.y),6.);
+        float strip=exp(-pow(abs(reflection.y-.31+.23*reflection.z)*10.,2.))*smoothstep(.46,.84,-reflection.x);
+        float window=exp(-pow(abs(reflection.z-.41*reflection.y+.35)*8.,2.))*smoothstep(.42,.76,-reflection.x);
+        outgoingLight=outgoingLight*vec3(.66,.71,.79)+vec3(.115,.116,.125)*panel*frame+
+            vec3(.3,.28,.28)*strip+vec3(.122,.111,.107)*window+
+            vec3(.74,.81,.97)*highlight+vec3(.38,.17,.052)*porcelain;
         #include <opaque_fragment>
         `,
         );

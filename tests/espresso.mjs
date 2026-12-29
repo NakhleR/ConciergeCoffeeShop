@@ -1,27 +1,47 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Mesh, Texture } from 'three';
+import { Raycaster, Texture, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { extraction, shotAt } from '../resources/js/coffee/espresso.ts';
 
-function scene() {
-    // Use the actual Blender anchors without decoding the compressed triangle data.
+async function scene() {
     const file = readFileSync(new URL('../public/images/hero/concierge.glb', import.meta.url));
-    const { nodes } = JSON.parse(file.toString('utf8', 20, 20 + file.readUInt32LE(12)));
-    const meshes = new Map(
-        nodes.map((node) => {
-            const mesh = new Mesh();
-            if (node.translation) mesh.position.fromArray(node.translation);
-            return [node.name, mesh];
-        }),
-    );
-    const find = (name) => meshes.get('bar_' + name);
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const { scene: model } = await loader.parseAsync(Uint8Array.from(file).buffer, '');
+    model.updateMatrixWorld(true);
+    const find = (name) => model.getObjectByName('bar_' + name);
     const { pour, liquids } = extraction(find, new Texture(), new Texture());
     return { pour, liquids, find };
 }
 
-test('the two outlets start separately and strike the crema directly underneath their bores', () => {
-    const { find, pour, liquids } = scene();
+test('the exported spout supports the espresso along both curves from the splitter to the lips', async () => {
+    const { find, liquids } = await scene();
+    const steel = find('Outlet_steel');
+    const center = find('Last_drop').position.clone().lerp(find('Last_drop_001').position, 0.5);
+    for (const suffix of ['', '_001']) {
+        const stream = find('Ristretto' + suffix).position;
+        const drop = find('Last_drop' + suffix).position;
+        const { arm, lip } = liquids['Ristretto' + suffix].uniforms;
+        const reach = arm.value.length();
+        assert.ok(Math.abs(stream.y - lip.value - drop.y) < 1e-6);
+        const direction = new Vector3(arm.value.x, 0, arm.value.y);
+        assert.ok(center.clone().add(direction).distanceTo(drop) < 1e-6);
+
+        // Cast from below the arch. The metal must stay just inside the path of the coffee.
+        for (let degrees = 0; degrees <= 80; degrees += 10) {
+            const angle = (degrees * Math.PI) / 180;
+            const ray = direction.clone().multiplyScalar(Math.sin(angle) / reach);
+            ray.y = Math.cos(angle);
+            const [hit] = new Raycaster(center, ray).intersectObject(steel);
+            assert.ok(hit && hit.distance > reach * 0.7 && hit.distance < reach);
+        }
+    }
+});
+
+test('the two streams start separately and strike the crema directly underneath the lips', async () => {
+    const { find, pour, liquids } = await scene();
     assert.ok(find('Outlet_steel') && find('Inner_wall'));
     pour(0.344, 0);
     assert.equal(find('Ristretto').visible, true);
@@ -59,8 +79,8 @@ test('the stream pinches off, the last drop accelerates and its impact dissipate
     assert.equal(sample(1).dropSize, 0);
 });
 
-test('reversing scroll restores fill height and clears both drops and ripples', () => {
-    const { find, pour, liquids } = scene();
+test('reversing scroll restores fill height and clears both drops and ripples', async () => {
+    const { find, pour, liquids } = await scene();
     const pool = find('Rising_crema');
     pour(0, 0);
     const initial = pool.position.y;

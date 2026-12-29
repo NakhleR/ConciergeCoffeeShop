@@ -27,8 +27,8 @@ export function shotAt(time: number, height: number, lip: number) {
 }
 
 const liquidVertex = `
-    uniform float clock, seed, pressure;
-    uniform vec2 span;
+    uniform float clock, seed, pressure, lip;
+    uniform vec2 span, arm;
     varying vec3 eye, surface;
     varying float depth, phase;
     void main(){
@@ -39,23 +39,27 @@ const liquidVertex = `
             phase=seed+clock;
         #else
             float u=1.-uv.y;
-            // Extend up inside the slanted opening so the jet meets the inner wall.
-            float root=span.x-.058*(1.-smoothstep(0.,.027,span.x));
+            // Follow the quarter-circle from the splitter to each lip, then fall vertically.
+            const float quarterTurn=1.5707963;
+            float reach=length(arm);
+            vec2 along=arm/reach;
+            vec2 across=vec2(-along.y,along.x);
+            float root=mix(lip-reach*quarterTurn,span.x,smoothstep(0.,lip,span.x));
             float d=mix(root,span.y,u*(.42+.58*u));
-            float fall=max(0.,d-.031);
+            float angle=max(0.,lip-d)/reach;
+            float fall=max(0.,d-lip);
             // Cross-sectional area falls with velocity for a constant volume flow.
             float speed=sqrt(1.+96.*fall);
-            float age=(speed-1.)*.105;
+            float age=(speed-1.)*.105-angle*.094;
             float a=clock-age;
             phase=seed+a*15.;
-            depth=d;
+            depth=d-lip;
             float load=clamp(pressure+1.45*age*(1.-pressure),.09,1.);
             float pulse=.058*sin(phase)+.041*sin(phase*1.61+seed)+.026*cos(phase*3.51);
-            float wet=1.-smoothstep(.01,.044+.004*sin(phase*.43),d);
+            float wet=1.-smoothstep(-.016,.018+.003*sin(phase*.43),depth);
             float radius=(.009+.00042*cos(seed))*inversesqrt(speed);
             radius*=load*(1.+pulse);
-            radius+=(.010+.004*sin(phase*.81)*cos(phase*.32))*wet*(.42+.58*pressure);
-            radius+=.003*exp(-pow(abs(d-.028)*86.,2.))*load;
+            radius+=(.006+.0015*sin(phase*.81))*wet*(.48+.52*pressure);
             float leading=span.y-d;
             float tip=smoothstep(.0,.019,leading);
             float bead=sqrt(max(0.,1.-pow(abs(leading/.010-1.),2.)));
@@ -66,13 +70,20 @@ const liquidVertex = `
                 float cap=.0052*exp(-pow(abs(tipDist-.008)*126.,2.));
                 radius=(radius+tail*cap)*mix(1.,smoothstep(0.,.007,tipDist),tail);
             }
-            float sway=smoothstep(.026,.23,d);
+            float sway=smoothstep(.0,.17,fall);
             vec2 center=sway*(vec2(sin(phase*.36),cos(phase*.41))*.0018+
                             vec2(sin(phase*.8),cos(phase*.76))*.00065);
-            center.y+=wet*.006;
-            p=vec3(center.x+position.x*radius,-d,center.y+position.z*radius);
-            float slope=-.43*wet-.18/speed-pulse*.21;
-            n=normalize(vec3(normal.x,slope-(1.-tip)*1.3,normal.z));
+            float channel=smoothstep(0.,.29,angle);
+            // Both paths enter from the rear slot, above the curved floor of the channel.
+            float inlet=pow(clamp(angle/quarterTurn,0.,1.),6.);
+            float run=reach+.004*channel+.020*inlet+radius*position.x*(1.-.30*wet-.18*channel);
+            p.xz=center+along*(run*cos(angle)-reach)+across*(position.z*radius*(1.+.22*wet));
+            p.xz-=across*sign(arm.x)*.052*inlet;
+            p.y=run*sin(angle)-lip-fall;
+            float slope=-.17*wet-.14/speed-pulse*.16-(1.-tip)*1.3;
+            n.xz=along*(normal.x*cos(angle)-slope*sin(angle))+across*normal.z;
+            n.y=normal.x*sin(angle)+slope*cos(angle);
+            n=normalize(n);
         #endif
         vec4 view=modelViewMatrix*vec4(p,1.);
         eye=-view.xyz;
@@ -101,7 +112,16 @@ const liquidFragment = `
         float film=exp(-pow(abs(silk+.51)*9.,2.))*(.02+.98*pow(streak,4.));
         body+=vec3(.22,.108,.032)*film+vec3(.075,.03,.003)*exp(-9.*pow(abs(silk-.6),2.));
         body+=vec3(.98,.72,.32)*pow(max(0.,dot(n,normalize(vec3(-.41,.46,.79)))),39.);
-        body*=.09+.91*smoothstep(.001,.032,depth);
+        float exposed=smoothstep(-.051,.009,depth+.005*sin(silk*7.+phase*.41));
+        body=mix(body*vec3(.16,.12,.095),body,exposed);
+        float gloss=pow(max(0.,1.-abs(silk+.36)),22.);
+        body+=vec3(.42,.38,.33)*gloss*streak*(1.-thin)*(.16+.84*exposed);
+        body+=vec3(.16,.043,.002)*smoothstep(-.025,.014,depth)*(1.-thin)*(.35+.65*streak);
+        float threads=sin(silk*15.+sin(phase*.36))+sin(silk*23.-phase*.31);
+        body*=.95+.063*threads;
+        float glint=exp(-pow(abs(silk-.39+.21*sin(phase*.36))*15.,2.));
+        body+=vec3(.19,.13,.08)*glint*(1.-exposed)*streak*streak;
+        body*=.24+.76*smoothstep(-.15,-.05,depth);
         #ifdef DROP
             body+=vec3(.21,.054,.003)*facing;
         #endif
@@ -220,18 +240,28 @@ export function extraction(find: (name: string) => T.Mesh, foam: T.Texture, deta
     const crema = cremaSurface(foam, detail, clock, points);
     surface.geometry.dispose();
     surface.geometry = new T.RingGeometry(0, 1, 144, 64).rotateX(-Math.PI / 2);
+    const fork = find('Ristretto').position.clone().lerp(find('Ristretto_001').position, 0.5);
     const nozzles = ['', '_001'].map((suffix, i) => {
         const stream = find('Ristretto' + suffix);
         const drop = find('Last_drop' + suffix);
         const lip = stream.position.y - drop.position.y;
+        const arm = new T.Vector2(stream.position.x - fork.x, stream.position.z - fork.z);
         points.setComponent(i * 2, stream.position.x - surface.position.x);
         points.setComponent(i * 2 + 1, stream.position.z - surface.position.z);
         stream.geometry.dispose();
-        stream.geometry = new T.CylinderGeometry(1, 1, 1, 28, 104, true);
+        stream.geometry = new T.CylinderGeometry(1, 1, 1, 32, 166, true);
         const span = new T.Vector2();
         const pressure = new T.Uniform(0);
         const liquid = {
-            uniforms: { blond, clock, span: { value: span }, pressure, seed: { value: i * 3.94 } },
+            uniforms: {
+                blond,
+                clock,
+                span: { value: span },
+                pressure,
+                seed: { value: i * 3.94 },
+                arm: { value: arm },
+                lip: { value: lip },
+            },
             vertexShader: liquidVertex,
             fragmentShader: liquidFragment,
         };
