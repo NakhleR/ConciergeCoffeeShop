@@ -43,6 +43,11 @@ for name in ['Portrait', 'Concierge']:
 scene.frame_set(43)
 (output / 'motion.json').write_text(json.dumps(tracks, separators=(',', ':')))
 
+# Keep a smooth cup and conforming stamp in the macro shot even on a low-detail working mesh.
+cup = scene.objects['Demitasse']
+if not any(mod.type == 'SUBSURF' for mod in cup.modifiers):
+    cup.modifiers.new('Glazed rim', 'SUBSURF').levels = 1
+
 # Bake the modifiers, keep the moving parts separate and batch the rest by finish.
 bpy.ops.object.select_all(action='DESELECT')
 groups = {}

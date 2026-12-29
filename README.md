@@ -36,9 +36,9 @@ Open [the desktop scene](resources/blender/Concierge.blend) or [the portrait sce
 | 1–10 | The sack stands upright on its closed seam |
 | 11–19 | It tips forward until the lip hits the counter |
 | 20–42 | The cloth settles and the spilled beans bounce and roll |
-| 43–88 | The camera moves toward the espresso machine |
-| 89–137 | Two streams fill the demitasse |
-| 138–152 | The final drops fall and the crema settles |
+| 43–79 | The camera moves toward the espresso machine |
+| 80–138 | The two steel outlets start pouring in sequence and fill the demitasse |
+| 139–152 | The final drops fall and the crema settles |
 
 The browser uses Three.js and WebGL 2. In [the hero assets](public/images/hero), `concierge.glb` contains the foreground model and `motion.json` contains both camera tracks. The shelves use a separate Cycles backdrop. The Blender files and website share the walnut and burlap textures. The other web materials and lights are set up in [materials.ts](resources/js/coffee/materials.ts) and [bar.ts](resources/js/coffee/bar.ts).
 
@@ -49,6 +49,8 @@ blender --background resources/blender/Concierge.blend --python-exit-code 1 --py
 ```
 
 The web opening runs [a cloth simulation](resources/js/coffee/cloth.ts) at 90 steps per second. A short push initiates the tip. The 849 beans start in staggered layers inside the cloth. The solver resolves their contact with each other, the walls, the closed base and the counter. It uses spherical collision shapes, with friction and rotation from motion on the wood. The sack and beans share forces, so their mass affects the landing. Click the sack to replay the fall. Move the pointer to orbit the current camera focus while scrolling or paused. The browser builds the sack separately from the GLB in [sack.ts](resources/js/coffee/sack.ts). The Blender shape keys are an editable snapshot of the cloth motion. Changes to those keys do not overwrite the live simulation. The instanced spill and floating beans use [beans.ts](resources/js/coffee/beans.ts) for their trajectories and pointer response. GSAP drives the camera, extraction and mascot from scroll progress. The two stills for each screen shape are independent renders for reduced motion or unavailable WebGL. Refresh them separately from frames 43 and 152 when changing the composition.
+
+The [espresso animation](resources/js/coffee/espresso.ts) takes both outlet positions from the Blender model. Keep each Ristretto object and its Last drop aligned with the corresponding bore when editing the machine. Their origins set the stream start and the lip height. Scroll controls the fill level and droplet timing. The shader animates the liquid, including the ripples where the jets hit the crema, while the camera pauses.
 
 ## Public pages
 
@@ -70,7 +72,7 @@ blender --background --python-exit-code 1 --python resources/blender/grinds.py
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
 cargo test
-node --test tests/cloth.mjs tests/tray.mjs
+node --test tests/cloth.mjs tests/tray.mjs tests/espresso.mjs
 npm run types:check
 npm run check
 npm run build:ssr

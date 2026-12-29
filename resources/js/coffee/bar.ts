@@ -2,6 +2,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { airborne, spill } from './beans';
+import { extraction } from './espresso';
 import { createSack } from './sack';
 import { finishes, loadSurfaces, studio } from './materials';
 
@@ -85,36 +86,6 @@ function contactShadows(scene: T.Scene, portrait: boolean) {
     };
 }
 
-function extraction(find: (name: string) => T.Mesh) {
-    const crema = find('Rising_crema');
-    const nozzles = ['', '_001'].map((suffix) => {
-        const stream = find('Ristretto' + suffix);
-        // Longitudinal subdivisions let the jet narrow and ripple as it accelerates.
-        stream.geometry.dispose();
-        stream.geometry = new T.CylinderGeometry(0.025, 0.025, 0.698, 28, 48).translate(0, -0.349, 0);
-        return { stream, drop: find('Last_drop' + suffix) };
-    });
-    return (progress: number, seconds: number) => {
-        const fill = smoothstep(progress, 0.41, 0.875);
-        const level = lerp(0.613, 0.881, fill);
-        crema.position.y = level;
-        crema.scale.x = crema.scale.z = Math.sqrt(lerp(0.3, 1, fill));
-        crema.rotation.y = fill * 1.9;
-        nozzles.forEach(({ stream, drop }, i) => {
-            const t = progress - i * 0.012;
-            const start = smoothstep(t, 0.34, 0.39);
-            const stop = smoothstep(t, 0.827, 0.89);
-            stream.visible = start > 0 && stop < 1;
-            const width = (0.78 + 0.032 * Math.sin(seconds * 13 + i)) * (1 - stop);
-            stream.scale.set(width, ((0.03 + 1.236 - level) / 0.698) * start, width);
-            const fall = clamp((t - 0.882) / 0.075, 0, 1);
-            drop.visible = fall > 0 && fall < 1;
-            drop.position.y = 1.23 - 0.4 * fall * fall;
-            drop.scale.setScalar(smoothstep(fall, 0, 0.29) * (1 - smoothstep(fall, 0.86, 1)));
-        });
-    };
-}
-
 function disposeScene(scene: T.Scene) {
     const materials = new Set<T.Material>();
     scene.traverse((obj) => {
@@ -137,7 +108,7 @@ export async function mountBar(
     read: () => number,
 ) {
     const [model, t, motion] = await Promise.all([
-        new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(base + 'concierge.glb'),
+        new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(base + 'concierge.glb?v=2'),
         loadSurfaces(),
         fetch(base + 'motion.json', { signal }).then((response) => response.json() as Promise<Motion>),
     ]);
@@ -156,26 +127,20 @@ export async function mountBar(
     scene.environment = env;
     scene.environmentIntensity = 0.39;
     scene.background = new T.Color(0x0c0708);
-    const flow = new T.Uniform(0),
-        pressure = new T.Uniform(0);
-    const surfaces = finishes(t, flow, pressure);
     const find = (name: string) => model.scene.getObjectByName('bar_' + name) as T.Mesh;
+    const { pour, liquids } = extraction(find, t['crema-foam'], t['crema-foam-normal']);
+    const surfaces = { ...finishes(t), ...liquids };
     for (const obj of model.scene.children) {
         if (!(obj instanceof T.Mesh)) continue;
         const name = obj.name.slice(4) as keyof typeof surfaces;
         obj.material.dispose();
         obj.material = surfaces[name];
         obj.receiveShadow = true;
-        obj.castShadow = !['Polished_walnut', 'Wordmark', 'Porcelain_stamp', 'Letterpress'].includes(name);
+        obj.castShadow =
+            !(name in liquids) && !['Polished_walnut', 'Wordmark', 'Porcelain_stamp', 'Letterpress'].includes(name);
     }
     const cupMark = find('Porcelain_stamp');
     cupMark.position.z += 0.001;
-    const surface = find('Rising_crema').geometry;
-    const vertices = surface.attributes.position;
-    for (let i = 0; i < vertices.count; i++) {
-        surface.attributes.uv.setXY(i, 0.5 + vertices.getX(i) * 2, 0.5 + vertices.getZ(i) * 2);
-    }
-    const pour = extraction(find);
     const sack = createSack(surfaces.Hessian);
     const pile = spill(sack.grains, surfaces.roast);
     pile.mesh.position.copy(sack.mesh.position);
@@ -260,7 +225,7 @@ export async function mountBar(
         const dx = cursor.x >= 0 ? clamp((2 * cursor.x) / canvas.clientWidth - 1, -1, 1) : 0;
         const dy = cursor.y >= 0 ? clamp((2 * cursor.y) / canvas.clientHeight - 1, -1, 1) : 0;
         const moving = Math.abs(dx - orbit.x) + Math.abs(dy - orbit.y) > 0.0001;
-        if (settled && !moving && last === progress && progress >= 0.29 && (travel <= 0.34 || travel >= 0.91)) return;
+        if (settled && !moving && last === progress && progress >= 0.29 && (travel <= 0.337 || travel >= 0.997)) return;
         const lag = 1 - Math.exp(-dt * 5);
         orbit.x = lerp(orbit.x, dx, lag);
         orbit.y = lerp(orbit.y, dy, lag);
@@ -295,20 +260,25 @@ export async function mountBar(
         renderer.toneMappingExposure = lerp(1.05, 1.47, close);
         const distance = lerp(camera.position.z, camera.position.distanceTo(pivot.set(1.725, 0.98, 0.485)), close);
         camera.getWorldDirection(pivot).multiplyScalar(distance).add(camera.position);
-        angles.set(orbit.y * lerp(0.011, 0.039, close), orbit.x * lerp(0.024, 0.061, close), 0, 'YXZ');
+        const shot = smoothstep(travel, 0.36, 0.67) * (1 - smoothstep(travel, 0.79, 0.99));
+        angles.set(
+            orbit.y * lerp(0.011, 0.039, close) - 0.208 * shot,
+            orbit.x * lerp(0.024, 0.061, close) + 0.305 * shot,
+            0,
+            'YXZ',
+        );
         rotation.setFromEuler(angles);
         camera.position.sub(pivot).applyQuaternion(rotation).add(pivot);
         camera.quaternion.premultiply(rotation);
         camera.aspect = width / view;
         const sensor = portrait ? Math.max(1, 0.535 / camera.aspect) : Math.max(1 / camera.aspect, 0.395);
-        camera.fov = T.MathUtils.radToDeg(2 * Math.atan((18 * sensor) / lens));
+        const macro = lens * (1 + shot * (portrait ? 0.26 : 0.09));
+        camera.fov = T.MathUtils.radToDeg(2 * Math.atan((18 * sensor) / macro));
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
         if (settled && progress < 0.3 && pile.nudge(flying.pointer, camera, width, view, height, dt)) {
             renderer.shadowMap.needsUpdate = true;
         }
-        flow.value = elapsed;
-        pressure.value = smoothstep(travel, 0.4, 0.51) * (1 - smoothstep(travel, 0.83, 0.91));
         pour(travel, elapsed);
         renderer.setClearColor(0, 0);
         renderer.clear();

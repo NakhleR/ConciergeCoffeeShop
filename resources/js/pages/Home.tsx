@@ -172,7 +172,7 @@ export default function Home({ shop, storyCopy, preview }: { shop: Shop; storyCo
                 <img src="/assets/icons/concierge.svg" alt="Concierge" width="388" height="75" />
             </footer>
             <nav className="navigation" aria-label="Main">
-                <button type="button" onClick={() => goTo(0.7)}>
+                <button type="button" onClick={() => goTo(0.76)}>
                     The pour
                 </button>
                 <button type="button" onClick={() => show('roasts')}>
